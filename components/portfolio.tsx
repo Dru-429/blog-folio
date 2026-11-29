@@ -103,12 +103,13 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
 
           <ul className="notebook-list type-body list-none p-0 mt-7.5 text-ink">
             <li>I&apos;m Dhruv, 21-year-old design engineer from Delhi, India.</li>
-            <li>My interests spectrum mostly has visuals, web, maths, softwares &amp; Games.</li>
+            <li>Spending my time spectrum on visuals, web, AI, maths, softwares &amp; Games.</li>
+            <li>This notebook contains some of my u</li>
             <li>
-              You can know me better <s className="opacity-70">my through</s> by{" "}
-              <a className="dotted-underline notebook-link" href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>,{" "}
-              <a className="dotted-underline" href="https://x.com" target="_blank" rel="noreferrer">X (Twitter)</a>,{" "}
-              <a className="dotted-underline" href="https://linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>.
+              Skip <s className="opacity-70">the resume</s> find me on{" "}
+              <a className="dotted-underline notebook-link" href="https://github.com/dru-429" target="_blank" rel="noreferrer">GitHub</a>,{" "}
+              <a className="dotted-underline" href="https://x.co/10xdhruv" target="_blank" rel="noreferrer">X (Twitter)</a>,{" "}
+              <a className="dotted-underline" href="https://linkedin.com/in/dhruvsahoo" target="_blank" rel="noreferrer">LinkedIn</a>.
             </li>
           </ul>
 

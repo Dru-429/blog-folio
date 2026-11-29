@@ -154,12 +154,13 @@ function CaptionBox ({ c, reduced }: { c: Caption; reduced: boolean }) {
   const cq = (px: number) => `${((px / CAPTION_REF_W) * 100).toFixed(3)}cqw`
   return (
     <motion.div
-      className='pointer-events-none absolute flex select-none items-center justify-center border-[3px] border-[#111] bg-[radial-gradient(rgba(0,0,0,0.14)_1px,transparent_1px)] bg-[length:4px_4px] px-2 py-1 text-center font-[family-name:var(--font-archivo)] italic uppercase leading-[1.12] tracking-tight text-[#1a1a1a] shadow-[3px_3px_0_#111]'
+      className='pointer-events-none absolute flex select-none items-center justify-center overflow-hidden border-[3px] border-[#111] bg-[radial-gradient(rgba(0,0,0,0.14)_1px,transparent_1px)] bg-[length:4px_4px] px-2 py-1 text-center font-[family-name:var(--font-archivo)] italic uppercase leading-[1.12] tracking-tight text-[#1a1a1a] shadow-[3px_3px_0_#111]'
       style={{
         left: `${c.x}%`,
         top: `${c.y}%`,
         width: cq(c.w),
-        minHeight: cq(c.h),
+        height: cq(c.h),
+        zIndex: c.z,
         backgroundColor: c.color,
         fontSize: `max(9px, ${cq(Math.round(c.h * 0.3))})`
       }}
