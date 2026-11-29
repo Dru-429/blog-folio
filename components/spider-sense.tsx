@@ -26,8 +26,7 @@ type Phase = 'idle' | 'near' | 'click' | 'click2'
 
 const CAPTION_REF_W = 768 // max-w-3xl, the width w/h/font were designed at
 const HOLD_AFTER_LAST = 3200 // ms a click sequence stays up after its last caption
-const NEAR_ENTER = 3.5 // face-radii from the face: start the "near" sequence
-const NEAR_LEAVE = 4.5 // face-radii: cursor is gone, clear captions
+const VIEW_AMOUNT = 0.1 // start the near comments once 10% of the scene is in view
 
 /* ---------- scene data (from the original html) ---------- */
 
@@ -247,13 +246,37 @@ export function SpiderSense ({
     const timers = list.map(c =>
       setTimeout(() => setVisible(v => (v.includes(c.id) ? v : [...v, c.id])), c.at + 30)
     )
-    // click sequences clean up after themselves; "near" ends when the cursor leaves
+    // click sequences clean up after themselves; "near" ends when the scene leaves the viewport
     if (phase !== 'near') {
       const last = Math.max(...list.map(c => c.at))
       timers.push(setTimeout(endPhase, last + HOLD_AFTER_LAST))
     }
     return () => timers.forEach(clearTimeout)
   }, [phase, run, endPhase])
+
+  /* comments begin once 10% of the scene has entered the viewport */
+  useEffect(() => {
+    const tear = tearRef.current
+    if (!tear) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1]
+        if (!entry) return
+        const seen = entry.isIntersecting && entry.intersectionRatio >= VIEW_AMOUNT
+        if (seen) {
+          if (phaseRef.current === 'idle') startPhase('near')
+          return
+        }
+        if (!entry.isIntersecting && phaseRef.current === 'near') {
+          endPhase()
+          clicksRef.current = 0
+        }
+      },
+      { threshold: [0, VIEW_AMOUNT] }
+    )
+    observer.observe(tear)
+    return () => observer.disconnect()
+  }, [startPhase, endPhase])
 
   const poke = () => {
     const S = shared.current,
@@ -367,8 +390,7 @@ export function SpiderSense ({
       hx = 0,
       hy = 0,
       nextBlink = 2500,
-      blinkAt = -1e4,
-      approached = false // "near" sequence plays once per approach
+      blinkAt = -1e4
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop)
       const r = fig.getBoundingClientRect()
@@ -381,18 +403,6 @@ export function SpiderSense ({
       const frx = FACE_RADIUS[0] * r.width,
         fry = FACE_RADIUS[1] * r.height
       const dist = Math.hypot((mx - fx) / frx, (my - fy) / fry) // 1 = edge of the face
-
-      // caption triggers
-      if (has && dist < NEAR_ENTER) {
-        if (!approached && phaseRef.current === 'idle') {
-          approached = true
-          startPhase('near')
-        }
-      } else if (!has || dist > NEAR_LEAVE) {
-        approached = false
-        if (phaseRef.current === 'near') endPhase()
-        if (phaseRef.current === 'idle') clicksRef.current = 0
-      }
 
       const burst = t - S.burst < 700
       let tg = dist < 1 ? 1 : dist < 3.5 ? 0.15 + 0.6 * (1 - (dist - 1) / 2.5) : 0
@@ -481,7 +491,7 @@ export function SpiderSense ({
       area.removeEventListener('pointerdown', move)
       area.removeEventListener('pointerleave', leave)
     }
-  }, [trackRef, startPhase, endPhase])
+  }, [trackRef])
 
   return (
     <section

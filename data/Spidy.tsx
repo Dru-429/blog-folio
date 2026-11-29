@@ -126,23 +126,23 @@ export const T = {
 
 const SPIDEY_COMMENTS: Caption[] = [
   // PHASE 1: cursor enters the zone
-  { id: 'n1', trigger: 'near', at: 0, text: 'uh... hello?', x: 8, y: 14, w: 140, h: 34, z: 1, rotate: -3, color: C.yellow },
-  { id: 'n2', trigger: 'near', at: 700, text: 'WAIT!', x: 70, y: 10, w: 90, h: 34, z: 2, rotate: 2, color: C.amber },
-  { id: 'n3', trigger: 'near', at: 1400, text: 'is that... a cursor?', x: 62, y: 52, w: 170, h: 36, z: 3, rotate: -2, color: C.yellow },
-  { id: 'n4', trigger: 'near', at: 2200, text: "it's getting closer", x: 6, y: 56, w: 180, h: 36, z: 4, rotate: 3, color: C.cream },
-  { id: 'n5', trigger: 'near', at: 3000, text: 'I was JUST relaxing here', x: 22, y: 8, w: 200, h: 40, z: 8, rotate: -1, color: C.yellow },
-  { id: 'n6', trigger: 'near', at: 3900, text: 'spidey-sense: tingling', x: 66, y: 28, w: 190, h: 36, z: 7, rotate: 2, color: C.sky },
-  { id: 'n7', trigger: 'near', at: 4800, text: 'please. personal space.', x: 4, y: 34, w: 200, h: 40, z: 6, rotate: -2, color: C.amber },
-  { id: 'n8', trigger: 'near', at: 5700, text: 'nope nope nope', x: 72, y: 62, w: 150, h: 34, z: 5, rotate: 3, color: C.pink },
+  { id: 'n1', trigger: 'near', at: 0, text: 'uh... hello?', x: 1, y: 22.5, w: 140, h: 34, z: 1, rotate: -3, color: C.yellow },
+  { id: 'n2', trigger: 'near', at: 700, text: 'WAIT!', x: 65.6, y: 18.9, w: 90, h: 34, z: 2, rotate: 2, color: C.amber },
+  { id: 'n3', trigger: 'near', at: 1400, text: 'is that... a cursor?', x: 70.1, y: 40.4, w: 170, h: 36, z: 3, rotate: -2, color: C.yellow },
+  { id: 'n4', trigger: 'near', at: 2200, text: "getting closer", x: 5.7, y: 66.8, w: 180, h: 36, z: 4, rotate: 3, color: C.cream },
+  { id: 'n5', trigger: 'near', at: 3000, text: 'Mann JUST relaxing here', x: 49.9, y: 76.9, w: 200, h: 40, z: 8, rotate: -1, color: C.yellow },
+  { id: 'n6', trigger: 'near', at: 3900, text: 'spidey-sense: tingling', x: 21.1, y: 21.1, w: 190, h: 36, z: 7, rotate: 2, color: C.sky },
+  { id: 'n7', trigger: 'near', at: 4800, text: 'please. personal space.', x: 73, y: 20.1, w: 200, h: 40, z: 6, rotate: -2, color: C.amber },
+  { id: 'n8', trigger: 'near', at: 5100, text: 'OK just dont click over my face', x: 38, y: 72.5, w: 150, h: 34, z: 7, rotate: 3, color: C.pink },
+  { id: 'n9', trigger: 'near', at: 5700, text: 'nope nope nope', x: 7, y: 32.5, w: 150, h: 34, z: 5, rotate: 3, color: C.pink },
 
   // PHASE 2: first click on the face
   { id: 'c1', trigger: 'click', at: 0, text: 'DID YOU JUST CLICK MY FACE?!', x: 26, y: 6, w: 280, h: 40, z: 7, rotate: -2, color: C.orange },
   { id: 'c2', trigger: 'click', at: 900, text: 'ow?', x: 8, y: 60, w: 70, h: 32, z: 1, rotate: 3, color: C.pink },
-  { id: 'c3', trigger: 'click', at: 1700, text: "okay. that's... a lot.", x: 64, y: 14, w: 190, h: 36, z: 2, rotate: 2, color: C.yellow },
+  { id: 'c3', trigger: 'click', at: 1700, text: 'boundaries, buddy', x: 68, y: 56, w: 170, h: 36, z: 4, rotate: -2, color: C.mint },
   { id: 'c4', trigger: 'click', at: 2600, text: "I'm fine. This is fine.", x: 5, y: 24, w: 210, h: 36, z: 3, rotate: -3, color: C.cream },
-  { id: 'c5', trigger: 'click', at: 3600, text: 'boundaries, buddy', x: 68, y: 56, w: 170, h: 36, z: 4, rotate: -2, color: C.mint },
-  { id: 'c6', trigger: 'click', at: 4700, text: '...fine. Hi. I\'m Dhruv.', x: 20, y: 62, w: 210, h: 36, z: 5, rotate: 2, color: C.sky },
-  { id: 'c7', trigger: 'click', at: 5800, text: 'you can stay. NO MORE CLICKS.', x: 56, y: 32, w: 260, h: 40, z: 6, rotate: -1, color: C.lime },
+  { id: 'c5', trigger: 'click', at: 4700, text: '...fine. Hi. I\'m Dhruv.', x: 20, y: 62, w: 210, h: 36, z: 5, rotate: 2, color: C.sky },
+  { id: 'c6', trigger: 'click', at: 5800, text: 'you can stay. NO MORE CLICKS.',x: 38, y: 72.5, w: 150, h: 34, z: 7, rotate: -1, color: C.lime },
 
   // PHASE 3: second click (and every click after)
   { id: 'r1', trigger: 'click2', at: 0, text: "I'm just a friendly neighbourhood dev.", x: 18, y: 30, w: 340, h: 40, z: 1, rotate: -2, color: C.yellow }
