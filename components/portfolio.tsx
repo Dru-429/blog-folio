@@ -37,6 +37,17 @@ function PicBox({ h, src, label = "Pic" }: { h: string; src?: string; label?: st
   );
 }
 
+function ScrollBlur() {
+  return (
+    <div className="scroll-blur" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
+
 function SheetChrome({ header }: { header?: ReactNode }) {
   return (
     <>
@@ -58,6 +69,7 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
 
   return (
     <main ref={area} className={`portfolio flex min-h-screen flex-col gap-[var(--space-section)] bg-desk px-3 pb-10 pt-12 sm:pb-16 ${mono ? "is-mono font-mono-ui" : "font-hand"}`}>
+      <ScrollBlur />
       <article className="sheet relative mx-auto w-full max-w-3xl text-ink">
         <SheetChrome
           header={

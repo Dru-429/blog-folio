@@ -322,6 +322,60 @@
   font-weight: var(--type-body-weight);
   letter-spacing: var(--type-body-tracking);
 }
+
+/* Content softens into the desk as it scrolls off the top of the page. */
+@property --veil {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.scroll-blur {
+  --veil: 0;
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--line) * 3);
+  pointer-events: none;
+  animation: scroll-veil linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0px 36px;
+}
+@keyframes scroll-veil {
+  from { --veil: 0; }
+  to { --veil: 1; }
+}
+.scroll-blur > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  opacity: var(--veil);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+.scroll-blur > span:nth-child(1) { height: 100%; --b: 2px; }
+.scroll-blur > span:nth-child(2) { height: 72%; --b: 4px; }
+.scroll-blur > span:nth-child(3) { height: 46%; --b: 6px; }
+.scroll-blur > span:nth-child(4) { height: 24%; --b: 8px; }
+.scroll-blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--veil);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--desk) 50%, transparent) 0%,
+    color-mix(in oklch, var(--desk) 16%, transparent) 55%,
+    transparent 100%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-blur { animation: none; --veil: 1; }
+}
 @theme inline {
   --color-paper: var(--paper);
   --color-desk: var(--desk);

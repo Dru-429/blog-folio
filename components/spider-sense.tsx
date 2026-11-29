@@ -497,7 +497,7 @@ export function SpiderSense ({
         data-mono={String(mono)}
       >
         <section ref={tearRef} className='tear ' aria-label='Spider-sense'>
-          <div className='big'>SPIDER-SENSE</div>
+          <div className='big'></div>
 
           <svg
             ref={spkRef}
@@ -505,21 +505,6 @@ export function SpiderSense ({
             viewBox='0 0 220 60'
             aria-hidden='true'
           >
-            <g className='r'>
-              <polygon points={STAR} style={{ fill: 'var(--sense-type)' }} />
-            </g>
-            <g className='r'>
-              <path
-                d='M110 0Q110 30 140 30Q110 30 110 60Q110 30 80 30Q110 30 110 0Z'
-                style={{ fill: 'var(--sense-type)' }}
-              />
-            </g>
-            <g className='r' style={{ fill: 'var(--sense-type)' }}>
-              <circle cx='181' cy='30' r='12' />
-              <circle cx='199' cy='30' r='12' />
-              <circle cx='190' cy='21' r='12' />
-              <circle cx='190' cy='39' r='12' />
-            </g>
           </svg>
 
           <div ref={topRef} className='strip top' aria-hidden='true'>
