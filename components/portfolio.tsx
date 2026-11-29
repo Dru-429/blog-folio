@@ -101,10 +101,10 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
             </h1>
           </header>
 
-          <ul className="notebook-list type-body list-none p-0 mt-7.5 text-ink">
-            <li>I&apos;m Dhruv, 21-year-old design engineer from Delhi, India.</li>
-            <li>Spending my time spectrum on visuals, web, AI, maths, softwares &amp; Games.</li>
-            <li>This notebook contains some of my u</li>
+          <ul className="notebook-list type-body list-none p-0 mt-7.5 text-ink in-[.is-mono]:tracking-widest ">
+            <li>I&apos;m Dhruv, 21, a design engineer from Delhi, India.</li>
+            <li>My interests span a wide spectrum: visuals, web, maths, software, &amp; games.</li>
+            <li>This notebook holds some of my <s className="opacity-70">unfinished</s> experiments, hope u enjoy them :D</li>
             <li>
               Skip <s className="opacity-70">the resume</s> find me on{" "}
               <a className="dotted-underline notebook-link" href="https://github.com/dru-429" target="_blank" rel="noreferrer">GitHub</a>,{" "}

@@ -238,7 +238,6 @@
   font-weight: var(--type-body-weight);
   letter-spacing: var(--type-body-tracking);
   text-align: left;
-  max-width: var(--type-body-max);
   /* text-wrap: balance; */
 }
 .type-body-inline {
