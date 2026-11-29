@@ -1,15 +1,19 @@
 'use client'
 /* eslint-disable @next/next/no-img-element */
-
 import {
   Fragment,
+  useCallback,
   useEffect,
   useId,
   useMemo,
   useRef,
+  useState,
   type RefObject
 } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Archivo_Black } from 'next/font/google'
+import type {Caption, Expr} from '@/data/Spidy'
+import SPIDEY_COMMENTS, { T } from '@/data/Spidy'
 
 const archivo = Archivo_Black({
   subsets: ['latin'],
@@ -17,104 +21,21 @@ const archivo = Archivo_Black({
   variable: '--font-archivo'
 })
 
+/* ---------- comic  ---------- */
+type Phase = 'idle' | 'near' | 'click' | 'click2'
+
+const CAPTION_REF_W = 768 // max-w-3xl, the width w/h/font were designed at
+const HOLD_AFTER_LAST = 3200 // ms a click sequence stays up after its last caption
+const NEAR_ENTER = 3.5 // face-radii from the face: start the "near" sequence
+const NEAR_LEAVE = 4.5 // face-radii: cursor is gone, clear captions
+
 /* ---------- scene data (from the original html) ---------- */
-const T = {
-  W: 856,
-  H: 826,
-  head: '/assets/spider-sense/sense-0.webp',
-  outline: '/assets/spider-sense/sense-1.png',
-  eyes: [
-    {
-      cx: 355.0191250824357,
-      cy: 336.15717740162677,
-      rx: 49.558811394506456,
-      ry: 29.950762653110097,
-      ang: 43.894469756830915,
-      sock: 'M306 263L301 297L293 297L293 278L289 296L289 330L297 359L294 346L294 323L301 324L307 354L316 370L329 382L341 389L357 394L370 394L383 390L401 375L415 353L415 347L410 336L400 321L384 305L349 278L331 261L321 259Z'
-    },
-    {
-      cx: 500.657993384785,
-      cy: 336.1753031973539,
-      rx: 49.46472233877803,
-      ry: 29.918299745294963,
-      ang: -43.896895786232534,
-      sock: 'M550 263L535 259L524 261L507 278L475 302L453 325L443 341L441 353L448 366L465 385L486 394L504 393L519 387L533 377L542 367L551 348L555 329L562 330L562 345L559 359L566 335L566 289L562 275L562 289L554 289Z'
-    }
-  ],
-  bolts: [
-    {
-      src: '/assets/spider-sense/sense-2.png',
-      x: 0.46448598130841123,
-      y: -0.005326876513317198,
-      w: 0.07102803738317758,
-      cx: 0.5,
-      cy: 0.0774818401937046
-    },
-    {
-      src: '/assets/spider-sense/sense-3.png',
-      x: 0.644626168224299,
-      y: 0.056658595641646485,
-      w: 0.11962616822429907,
-      cx: 0.7044392523364486,
-      cy: 0.13317191283292978
-    },
-    {
-      src: '/assets/spider-sense/sense-4.png',
-      x: 0.2366822429906542,
-      y: 0.07869249394673124,
-      w: 0.1177570093457944,
-      cx: 0.2955607476635514,
-      cy: 0.13922518159806296
-    },
-    {
-      src: '/assets/spider-sense/sense-5.png',
-      x: 0.7254672897196262,
-      y: 0.23462469733656174,
-      w: 0.14485981308411214,
-      cx: 0.7978971962616822,
-      cy: 0.27239709443099275
-    },
-    {
-      src: '/assets/spider-sense/sense-6.png',
-      x: 0.13574766355140186,
-      y: 0.2532687651331719,
-      w: 0.13271028037383178,
-      cx: 0.20210280373831777,
-      cy: 0.29055690072639223
-    },
-    {
-      src: '/assets/spider-sense/sense-7.png',
-      x: 0.7827102803738317,
-      y: 0.3581113801452785,
-      w: 0.13551401869158877,
-      cx: 0.8504672897196262,
-      cy: 0.40556900726392253
-    },
-    {
-      src: '/assets/spider-sense/sense-8.png',
-      x: 0.07570093457943924,
-      y: 0.36561743341404357,
-      w: 0.12429906542056075,
-      cx: 0.1378504672897196,
-      cy: 0.423728813559322
-    }
-  ],
-  face: [
-    0.5, 0.4043583535108959, 0.169392523364486, 0.2566585956416465
-  ] as const
-}
+
 const FACE_CENTER = [T.face[0], T.face[1]] as const
 const FACE_RADIUS = [T.face[2], T.face[3]] as const
 
 /* ---------- expressions ---------- */
-type Expr = {
-  sx: number
-  sy: number
-  top: number
-  slant: number
-  bot: number
-  curve: number
-}
+
 const KEYS = ['sx', 'sy', 'top', 'slant', 'bot', 'curve'] as const
 const X: Record<string, Expr | readonly [Expr, Expr]> = {
   neutral: { sx: 1, sy: 1, top: 0, slant: 0, bot: 0, curve: 0 },
@@ -154,16 +75,6 @@ const hash = (a: number, b: number) => {
   const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
   return x - Math.floor(x)
 }
-const starPoints = (cx: number, cy: number, R: number, r: number, n: number) =>
-  Array.from({ length: 2 * n }, (_, i) => {
-    const a = (i * Math.PI) / n,
-      q = i % 2 ? r : R
-    return `${(cx + Math.sin(a) * q).toFixed(1)},${(
-      cy -
-      Math.cos(a) * q
-    ).toFixed(1)}`
-  }).join(' ')
-const STAR = starPoints(30, 30, 29, 14, 8)
 
 /** deterministic torn-paper edges (same output on server and client) */
 function tornEdges () {
@@ -238,6 +149,44 @@ type Shared = {
 }
 const OFFSCREEN = -1e4
 
+/** One comic caption box. Sizes use cqw so they scale with the strip. */
+function CaptionBox ({ c, reduced }: { c: Caption; reduced: boolean }) {
+  const cq = (px: number) => `${((px / CAPTION_REF_W) * 100).toFixed(3)}cqw`
+  return (
+    <motion.div
+      className='pointer-events-none absolute flex select-none items-center justify-center border-[3px] border-[#111] bg-[radial-gradient(rgba(0,0,0,0.14)_1px,transparent_1px)] bg-[length:4px_4px] px-2 py-1 text-center font-[family-name:var(--font-archivo)] italic uppercase leading-[1.12] tracking-tight text-[#1a1a1a] shadow-[3px_3px_0_#111]'
+      style={{
+        left: `${c.x}%`,
+        top: `${c.y}%`,
+        width: cq(c.w),
+        minHeight: cq(c.h),
+        backgroundColor: c.color,
+        fontSize: `max(9px, ${cq(Math.round(c.h * 0.3))})`
+      }}
+      initial={
+        reduced
+          ? { opacity: 0, rotate: c.rotate }
+          : { opacity: 0, scale: 0.3, rotate: c.rotate - 10 }
+      }
+      animate={{
+        opacity: 1,
+        scale: 1,
+        rotate: c.rotate,
+        transition: reduced
+          ? { duration: 0.15 }
+          : { type: 'spring', stiffness: 520, damping: 17, mass: 0.7 }
+      }}
+      exit={{
+        opacity: 0,
+        scale: reduced ? 1 : 0.6,
+        transition: { duration: 0.18, ease: 'easeIn' }
+      }}
+    >
+      {c.text}
+    </motion.div>
+  )
+}
+
 /**
  * Spider-Sense scene.
  * @param mono      page is in monospace mode (hides the ruled lines on the torn paper)
@@ -253,7 +202,7 @@ export function SpiderSense ({
 }) {
   const uid = useId().replace(/:/g, '')
   const edges = useMemo(tornEdges, [])
-
+  const reducedMotion = !!useReducedMotion()
   const rootRef = useRef<HTMLDivElement>(null)
   const tearRef = useRef<HTMLElement>(null)
   const topRef = useRef<HTMLDivElement>(null)
@@ -273,12 +222,46 @@ export function SpiderSense ({
     cu: 0
   })
 
+  /* ---------- caption sequencer ---------- */
+  const [phase, setPhase] = useState<Phase>('idle')
+  const [run, setRun] = useState(0) // bump to restart the same phase
+  const [visible, setVisible] = useState<string[]>([])
+  const phaseRef = useRef<Phase>('idle')
+  const clicksRef = useRef(0)
+
+  const startPhase = useCallback((p: Phase) => {
+    phaseRef.current = p
+    setPhase(p)
+    setRun(r => r + 1)
+  }, [])
+  const endPhase = useCallback(() => {
+    phaseRef.current = 'idle'
+    setPhase('idle')
+  }, [])
+
+  useEffect(() => {
+    setVisible([]) // new phase: clear whatever was on screen
+    if (phase === 'idle') return
+    const list = SPIDEY_COMMENTS.filter(c => c.trigger === phase)
+    const timers = list.map(c =>
+      setTimeout(() => setVisible(v => (v.includes(c.id) ? v : [...v, c.id])), c.at + 30)
+    )
+    // click sequences clean up after themselves; "near" ends when the cursor leaves
+    if (phase !== 'near') {
+      const last = Math.max(...list.map(c => c.at))
+      timers.push(setTimeout(endPhase, last + HOLD_AFTER_LAST))
+    }
+    return () => timers.forEach(clearTimeout)
+  }, [phase, run, endPhase])
+
   const poke = () => {
     const S = shared.current,
       n = performance.now()
     S.burst = n
     S.ci = (S.ci + 1) % CLICK_CYCLE.length
     S.cu = n + 1700
+    clicksRef.current += 1
+    startPhase(clicksRef.current === 1 ? 'click' : 'click2')
   }
 
   /* line height + ruled-line alignment with the notebook page */
@@ -383,7 +366,8 @@ export function SpiderSense ({
       hx = 0,
       hy = 0,
       nextBlink = 2500,
-      blinkAt = -1e4
+      blinkAt = -1e4,
+      approached = false // "near" sequence plays once per approach
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop)
       const r = fig.getBoundingClientRect()
@@ -396,11 +380,24 @@ export function SpiderSense ({
       const frx = FACE_RADIUS[0] * r.width,
         fry = FACE_RADIUS[1] * r.height
       const dist = Math.hypot((mx - fx) / frx, (my - fy) / fry) // 1 = edge of the face
+
+      // caption triggers
+      if (has && dist < NEAR_ENTER) {
+        if (!approached && phaseRef.current === 'idle') {
+          approached = true
+          startPhase('near')
+        }
+      } else if (!has || dist > NEAR_LEAVE) {
+        approached = false
+        if (phaseRef.current === 'near') endPhase()
+        if (phaseRef.current === 'idle') clicksRef.current = 0
+      }
+
       const burst = t - S.burst < 700
-      let tg = dist < 1 ? 1 : dist < 3.5 ? 0.15 + 0.6 * (1 - (dist - 1) / 2.5) : 0;
+      let tg = dist < 1 ? 1 : dist < 3.5 ? 0.15 + 0.6 * (1 - (dist - 1) / 2.5) : 0
       if (burst) tg = 1
       I += (tg - I) * (tg > I ? 0.25 : 0.08)
-      if (I < 0.01) I = 0;
+      if (I < 0.01) I = 0
 
       if (t > nextBlink) {
         blinkAt = t
@@ -483,7 +480,7 @@ export function SpiderSense ({
       area.removeEventListener('pointerdown', move)
       area.removeEventListener('pointerleave', leave)
     }
-  }, [trackRef])
+  }, [trackRef, startPhase, endPhase])
 
   return (
     <section
@@ -598,6 +595,18 @@ export function SpiderSense ({
           <div ref={botRef} className='strip bot' aria-hidden='true'>
             <i className='fib' style={{ clipPath: edges.bot.fib }} />
             <i className='pap' style={{ clipPath: edges.bot.pap }} />
+          </div>
+
+          {/* comic captions: above everything, never blocks the face */}
+          <div
+            className='pointer-events-none absolute inset-0 z-[6]'
+            aria-hidden='true'
+          >
+            <AnimatePresence>
+              {SPIDEY_COMMENTS.filter(c => visible.includes(c.id)).map(c => (
+                <CaptionBox key={c.id} c={c} reduced={reducedMotion} />
+              ))}
+            </AnimatePresence>
           </div>
         </section>
       </div>
