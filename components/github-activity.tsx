@@ -7,6 +7,7 @@ const CELL = 16
 const GAP = 4
 const LEFT = 0
 const TOP = 20
+const MONTH_SPAN = 10
 const MONTHS = [
   'Jan',
   'Feb',
@@ -54,7 +55,28 @@ export function GithubActivity () {
       </p>
     )
 
-  return <ActivityGraph total={data.total} contributions={data.contributions} />
+  const contributions = recentContributions(data.contributions)
+  if (!contributions.length)
+    return (
+      <p className='type-body-inline text-ink'>
+        activity could not load right now.
+      </p>
+    )
+  const total = contributions.reduce((sum, day) => sum + day.count, 0)
+
+  return <ActivityGraph total={total} contributions={contributions} />
+}
+
+/** Sunday on or before the first day of the 10-month window. */
+function recentContributions (contributions: Contribution[]) {
+  const sorted = [...contributions].sort((a, b) => a.date.localeCompare(b.date))
+  const last = sorted[sorted.length - 1]
+  if (!last) return sorted
+  const end = new Date(last.date + 'T00:00:00Z')
+  const start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - (MONTH_SPAN - 1), 1))
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay())
+  const from = start.toISOString().slice(0, 10)
+  return sorted.filter(day => day.date >= from)
 }
 
 function cellPos (col: number, row: number) {
@@ -95,9 +117,9 @@ function ActivityGraph ({ total, contributions }: Activity) {
       <div className='overflow-x-hidden '>
         <svg
           viewBox={`0 0 ${w} ${h}`}
-          className='w-full min-w-[720px]'
+          className='w-full'
           role='img'
-          aria-label={`${total} GitHub contributions in the last year`}
+          aria-label={`${total} GitHub contributions in the last 10 months`}
         >
           {months.map(m => (
             <text
@@ -134,7 +156,7 @@ function ActivityGraph ({ total, contributions }: Activity) {
         </svg>
       </div>
       <figcaption className='project-note flex items-center justify-between type-caption text-ink-dark'>
-        <span>{total} contributions in the last year</span>
+        <span>{total} contributions in the last 10 months</span>
         <span className='flex items-center gap-1.5'>
           <span className='gh-legend-less'>Less</span>
           <svg

@@ -285,7 +285,9 @@ export function SpiderSense ({
     S.ci = (S.ci + 1) % CLICK_CYCLE.length
     S.cu = n + 1700
     clicksRef.current += 1
-    startPhase(clicksRef.current === 1 ? 'click' : 'click2')
+    // 1 → phase 2, 2 → phase 3, then the next click returns to phase 1
+    const step = clicksRef.current % 3
+    startPhase(step === 1 ? 'click' : step === 2 ? 'click2' : 'near')
   }
 
   /* line height + ruled-line alignment with the notebook page */
