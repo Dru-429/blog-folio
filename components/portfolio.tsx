@@ -1,7 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { realtimeDate } from "@/lib/date";
 import { ALargeSmall, PencilLine, Star } from "lucide-react";
 import { FallScene } from "@/components/fall-scene";
 import { GithubActivity } from "@/components/github-activity";
@@ -65,7 +66,15 @@ function SheetChrome({ header }: { header?: ReactNode }) {
 
 export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
   const [mono, setMono] = useState(false);
+  const [today, setToday] = useState<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const update = () => setToday(realtimeDate());
+    update();
+    const id = window.setInterval(update, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   return (
     <main ref={area} className={`portfolio flex min-h-screen flex-col gap-[var(--space-section)] bg-desk px-3 pb-10 pt-12 sm:pb-16 ${mono ? "is-mono font-mono-ui" : "font-hand"}`}>
@@ -74,7 +83,7 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
         <SheetChrome
           header={
             <>
-              <span className="paper-date type-body text-ink-dark">2026.11.18</span>
+              <span className="paper-date type-body text-ink-dark">{today}</span>
               <button
                 type="button"
                 className="font-toggle"
