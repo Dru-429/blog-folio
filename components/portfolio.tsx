@@ -131,7 +131,7 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
               <span className="absolute -left-10" aria-hidden>➜</span>
               <span className="underline underline-offset-2">Projects</span>
             </h2>
-            <div className="heading-gap grid gap-x-10 gap-4 sm:grid-cols-2">
+            <div className="heading-gap grid gap-x-10 gap-12 sm:grid-cols-2">
               {projects.slice(0, 4).map((p) => (
                 <ProjectCard key={p.name} project={p} />
               ))}
@@ -179,7 +179,7 @@ function ProjectCard({ project: p }: { project: (typeof projects)[number] }) {
             "• draft"
           )}
         </div>
-        <PicBox h="h-[calc(var(--line)*3)] -mt-2" src={p.banner} />
+        <PicBox h="h-[calc(var(--line)*4.5)] -mt-2" src={p.banner} />
         <div className="project-note -mt-2 flex items-center justify-between gap-3">
           <h3 className="type-h3 text-ink-dark">{p.name}</h3>
           {p.github ? (
