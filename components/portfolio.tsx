@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { realtimeDate } from "@/lib/date";
-import { ALargeSmall, PencilLine, Star } from "lucide-react";
+import { ALargeSmall, PencilLine } from "lucide-react";
 import { FallScene } from "@/components/fall-scene";
 import { GithubActivity } from "@/components/github-activity";
 import { SpiderCursor } from "./spider-coursor";
@@ -11,24 +11,25 @@ import { SpiderSense } from "./spider-sense";
 import { MoreFromMe } from "./more-from-me";
 import { projects } from "@/data/Project";
 import { Footer } from "./footer";
+import Star from "./ui/Star";
 
 function Tapes() {
   return (
     <>
-      <span className="tape absolute -left-4 -top-2 h-6 w-16 -rotate-[35deg]" />
-      <span className="tape absolute -right-4 -top-2 h-6 w-16 rotate-[35deg]" />
-      <span className="tape absolute -bottom-2 -left-4 h-6 w-16 rotate-[35deg]" />
-      <span className="tape absolute -bottom-2 -right-4 h-6 w-16 -rotate-[35deg]" />
+      <span className="tape absolute -left-4 -top-2 h-6 w-16 -rotate-[35deg] z-6 " />
+      <span className="tape absolute -right-4 -top-2 h-6 w-16 rotate-[35deg] z-6 " />
+      <span className="tape absolute -bottom-2 -left-4 h-6 w-16 rotate-[35deg] z-6 " />
+      <span className="tape absolute -bottom-2 -right-4 h-6 w-16 -rotate-[35deg]  z-6 " />
     </>
   );
 }
 
 function PicBox({ h, src, label = "Pic" }: { h: string; src?: string; label?: string }) {
   return (
-    <div className={`picture-box relative overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper ${h}`}>
+    <div className={`picture-box p-2 relative overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper ${h}`}>
       <Tapes />
       {src ? (
-        <img className="absolute inset-0 h-full w-full object-cover" src={src} alt="" />
+        <img className="absolute inset-0 h-full w-full object-cover p-1 rounded-xl" src={src} alt="Project-picture" />
       ) : (
         <div className="flex h-full items-center justify-center">
           <span className="picture-label type-micro text-ink-dark/70">{label}</span>
@@ -131,7 +132,7 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
               <span className="absolute -left-10" aria-hidden>➜</span>
               <span className="underline underline-offset-2">Projects</span>
             </h2>
-            <div className="heading-gap grid gap-x-10 gap-12 sm:grid-cols-2">
+            <div className="mt-10 grid gap-x-10 gap-12 sm:grid-cols-2">
               {projects.slice(0, 4).map((p) => (
                 <ProjectCard key={p.name} project={p} />
               ))}
@@ -170,29 +171,31 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
 function ProjectCard({ project: p }: { project: (typeof projects)[number] }) {
   return (
       <article>
-        <div className="relative -top-1 text-right">
+        <div className="relative -top-1 text-right text-green-200">
           {p.link ? (
-            <a className="dotted-underline notebook-link text-micro text-right hover:scale-150 transition-all ease-in cursor-pointer" href={p.link} target="_blank" rel="noreferrer">
-              • live ↗
+            <a className=" notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer" href={p.link} target="_blank" rel="noreferrer">
+              live ↗
             </a>
           ) : (
-            "• draft"
+            <a className=" notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer" href={p.link} target="_blank" rel="noreferrer">
+              darft ↗
+            </a>            
           )}
         </div>
         <PicBox h="h-[calc(var(--line)*4.5)] -mt-2" src={p.banner} />
         <div className="project-note -mt-2 flex items-center justify-between gap-3">
           <h3 className="type-h3 text-ink-dark">{p.name}</h3>
           {p.github ? (
-            <a className="dotted-underline project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link" href={p.github} target="_blank" rel="noreferrer" aria-label={`${p.name} on GitHub, ${p.stars ?? "unknown"} stars`}>
-              <Star className="sketch-star h-4 w-4" aria-hidden="true" /><span>{p.stars ?? "—"}</span>
+            <a className=" project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link" href={p.github} target="_blank" rel="noreferrer" aria-label={`${p.name} on GitHub, ${p.stars ?? "unknown"} stars`}>
+              <Star size={32}  /><span>{p.stars ?? "—"}</span>
             </a>
           ) : (
             <span className="project-stars type-caption inline-flex shrink-0 items-center gap-1" title="GitHub repository not provided">
-              <Star className="sketch-star h-4 w-4" aria-hidden="true" /><span>—</span>
+              <Star size={32} /><span>—</span>
             </span>
           )}
         </div>
-        <p className="relative top-3 type-body-inline text-ink">{p.desc}</p>
+        <p className="relative pt-2 type-body-inline text-ink">{p.desc}</p>
       </article>
   );
 }

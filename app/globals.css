@@ -185,12 +185,12 @@
 
   --type-h3-size: 17px;
   --type-h3-leading: var(--line);
-  --type-h3-weight: 500;
+  --type-h3-weight: 550;
   --type-h3-tracking: 0;
 
   --type-body-size: 16px;
   --type-body-leading: var(--line);
-  --type-body-weight: 400;
+  --type-body-weight: 350;
   --type-body-tracking: 0;
   --type-body-max: 60ch;
 
@@ -570,7 +570,7 @@
 }
 @media (min-width: 640px) {
   .base-footer { --sheet-pad-right: 2rem; }
-}
+} 
 .is-mono .base-footer {
   width: 100%;
   margin-left: 0;
