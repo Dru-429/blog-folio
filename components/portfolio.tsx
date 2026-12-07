@@ -171,7 +171,7 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
 function ProjectCard({ project: p }: { project: (typeof projects)[number] }) {
   return (
       <article>
-        <div className="relative -top-1 text-right text-green-200">
+        <div className="relative -top-1 text-right text-yellow-300">
           {p.link ? (
             <a className=" notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer" href={p.link} target="_blank" rel="noreferrer">
               live ↗

@@ -10,35 +10,42 @@ export type Project = {
 
 const logoPlaceholder = "/assets/projects/placeholder-logo.svg";
 
-/** Portfolio and “More from me” listings share this array. */
 export const projects: Project[] = [
   {
     name: "GitHub Wrapped",
-    desc: "Generates a Spotify-style year-in-code show from your GitHub activity.",
+    desc: "Get Spotify like year-in-code of your GitHub activities. Explore and share.",
     logo: logoPlaceholder,
     banner: "/assets/projects/githubwrapped.png",
-    link: "#",
-    github: "https://github.com",
-    stars: 128,
-  },
-  {
-    name: "README",
-    desc: "Generates polished README files for your repositories.",
-    logo: logoPlaceholder,
-    banner: "/assets/projects/terminlareadme.png",
-    link: "#",
-    github: "https://github.com",
+    link: "https://githubrapped.vercel.app/",
+    github: "https://github.com/Dru-429/github-wrapped",
+    stars: 13,
   },
   {
     name: "Terminal Invaders",
-    desc: "A space-invaders game you play in the terminal.",
+    desc: "Play Space Invaders at your terminal while ur agents running in the bg.",
     logo: logoPlaceholder,
     banner: "/assets/projects/terminalinvaderes.png",
+    link: "https://terminalinvader.vercel.app/",
+    github: "https://github.com/Dru-429/Terminal-invaders",
+    stars: 5,
+
   },
   {
     name: "Xfolios",
-    desc: "Chess.com for the best websites.",
+    desc: "Explor best desinged websites ranked by ELO rating. Uploads urs and play to explore others.",
     logo: logoPlaceholder,
     banner: "/assets/projects/xfolios.png",
+    link: "https://terminalinvader.vercel.app/",
+    github: "https://github.com/Dru-429/Terminal-invaders",
+    stars: 0,
+  },
+  {
+    name: "Terminal Readme",
+    desc: "Terminla style readme building tool, with a single fetch, build and copy.",
+    logo: logoPlaceholder,
+    banner: "/assets/projects/terminlareadme.png",
+    link: "https://githubrapped.vercel.app/",
+    github: "https://github.com/Dru-429/github-wrapped",
+    stars: 11,
   },
 ];
