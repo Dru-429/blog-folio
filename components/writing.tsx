@@ -1,6 +1,7 @@
 "use client";
 
 import { Piece, PIECES } from "@/data/Writing";
+import { Eye, Heart } from "lucide-react";
 import { useState } from "react";
 
 type Kind = "post" | "blog";
@@ -13,7 +14,7 @@ export function Writing() {
   const piece = active === null ? null : PIECES[active];
 
   return (
-    <section className="notebook-section/2x x  relative" aria-labelledby="writing-heading">
+    <section className="notebook-section relative" aria-labelledby="writing-heading">
       <h2 id="writing-heading" className="type-h2 relative text-ink-dark">
         <span className="absolute -left-10" aria-hidden>
           ➜
@@ -83,39 +84,104 @@ function KindTag({ kind }: { kind: Kind }) {
   );
 }
 
+function NoteSparkle({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="22"
+      height="22"
+      viewBox="0 0 22 22"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="M11 2v4M11 16v4M2 11h4M16 11h4M4.5 4.5l2.8 2.8M14.7 14.7l2.8 2.8M17.5 4.5l-2.8 2.8M7.3 14.7l-2.8 2.8"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function StickyNoteBadge({ kind }: { kind: Kind }) {
+  const blog = kind === "blog";
+  return (
+    <span
+      className={`inline-block rounded-md px-2 py-0.5 text-[13px] leading-tight ${
+        blog
+          ? "bg-[oklch(0.32_0.03_85)] text-[oklch(0.93_0.09_98)]"
+          : "bg-[oklch(0.32_0.03_85)] text-[oklch(0.93_0.09_98)]"
+      }`}
+    >
+      {blog ? "Blog" : "Post"}
+    </span>
+  );
+}
+
 function StickyNote({ piece }: { piece: Piece | null }) {
   return (
     <aside
-      className="pointer-events-none absolute top-20 z-20 hidden w-44 right-[calc(100%+var(--paper-margin)-1rem)] min-[1100px]:block"
+      className="pointer-events-none absolute top-16 z-20 right-[calc(100%+var(--paper-margin)-0.5rem)] hidden w-[17.75rem] min-[1100px]:block"
       aria-hidden
     >
-      <div className="relative h-[230px] rotate-[-4deg] overflow-hidden bg-[oklch(0.93_0.09_98)] px-4 pt-6 pb-4 text-[oklch(0.32_0.03_85)] shadow-[2px_6px_14px_oklch(0_0_0/0.16)] [border-bottom-right-radius:26px_8px]">
-        <span className="absolute -top-2.5 left-1/2 h-4 w-16 -translate-x-1/2 rotate-[3deg] bg-white/45 shadow-[0_1px_2px_oklch(0_0_0/0.12)]" />
-        <span className="absolute right-0 bottom-0 size-6 bg-[linear-gradient(135deg,oklch(0_0_0/0.16)_50%,transparent_50%)]" />
+      <div className="relative flex h-[15.75rem] rotate-[3deg] flex-col overflow-hidden rounded-2xl bg-[oklch(0.93_0.09_98)] px-5 pt-7 pb-5 text-[oklch(0.32_0.03_85)] shadow-[2px_8px_18px_oklch(0_0_0/0.18)] [border-bottom-right-radius:28px_10px]">
+        <span className="absolute -top-2 left-1/2 h-5 w-[4.5rem] -translate-x-1/2 rotate-[-2deg] bg-white/50 shadow-[0_1px_2px_oklch(0_0_0/0.14)]" />
+        <span
+          className="absolute right-0 bottom-0 size-8 bg-[linear-gradient(135deg,oklch(0_0_0/0.14)_48%,transparent_49%)]"
+          aria-hidden
+        />
+        <NoteSparkle className="absolute top-5 right-4 text-[oklch(0.38_0.03_85)] opacity-90" />
+
         {piece ? (
           <>
-            <span
-              className={`inline-block rounded px-1.5 text-[11px] ${
-                piece.kind === "blog"
-                  ? "bg-[oklch(0.32_0.03_85)] text-[oklch(0.93_0.09_98)]"
-                  : "border border-dashed border-current"
-              }`}
-            >
-              {piece.kind === "blog" ? "Blog" : "Post"}
-            </span>
-            <p className="mt-2.5 text-sm leading-snug font-bold">{piece.title}</p>
-            <p className="mt-2 text-xs leading-normal text-[oklch(0.42_0.03_85)]">{piece.excerpt}</p>
-            <p className="mt-3 text-[11px] text-[oklch(0.48_0.03_85)]">
-              {piece.longDate} · {piece.meta}
+            <div className="flex items-start justify-between gap-2 pr-7">
+              <StickyNoteBadge kind={piece.kind} />
+              <time className="shrink-0 pt-0.5 text-[12px] leading-none text-[oklch(0.42_0.03_85)]">
+                {piece.longDate}
+              </time>
+            </div>
+
+            <p className="mt-3 line-clamp-2 text-[15px] leading-snug font-bold text-[oklch(0.28_0.03_85)]">
+              {piece.title}
             </p>
-            <p className="mt-1.5 text-xs underline underline-offset-[3px]">open it ↗</p>
+            <p className="mt-2.5 line-clamp-3 text-[13px] leading-normal text-[oklch(0.44_0.03_85)]">
+              {piece.excerpt}
+            </p>
+
+            <footer className="mt-auto flex shrink-0 items-center justify-between border-t border-[oklch(0.32_0.03_85/0.12)] pt-3 text-[12px] text-[oklch(0.4_0.03_85)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Eye className="size-3.5 stroke-[1.75]" aria-hidden />
+                {piece.meta}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Heart className="size-3.5 stroke-[1.75]" aria-hidden />
+                {piece.likes}
+              </span>
+            </footer>
           </>
         ) : (
           <>
-            <p className="mt-1.5 text-sm leading-snug font-bold">Hover a headline to peek inside ↗</p>
-            <p className="mt-2 text-xs leading-normal text-[oklch(0.42_0.03_85)]">
+            <div className="flex items-start justify-between gap-2 pr-7">
+              <span className="inline-block rounded-md bg-[oklch(0.32_0.03_85/0.35)] px-2 py-0.5 text-[13px] text-[oklch(0.5_0.03_85)]">
+                Post
+              </span>
+              <span className="text-[12px] text-[oklch(0.48_0.03_85)]">—</span>
+            </div>
+            <p className="mt-3 line-clamp-2 text-[15px] leading-snug font-bold">Hover a headline to peek inside</p>
+            <p className="mt-2.5 line-clamp-3 text-[13px] leading-normal text-[oklch(0.44_0.03_85)]">
               A quick preview shows up here before you click.
             </p>
+            <footer className="mt-auto flex shrink-0 items-center justify-between border-t border-[oklch(0.32_0.03_85/0.12)] pt-3 text-[12px] text-[oklch(0.48_0.03_85)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Eye className="size-3.5 stroke-[1.75]" aria-hidden />
+                —
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Heart className="size-3.5 stroke-[1.75]" aria-hidden />
+                —
+              </span>
+            </footer>
           </>
         )}
       </div>

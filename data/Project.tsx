@@ -88,8 +88,8 @@ export const projects: Project[] = [
   },
   {
     name: "Portfolio",
-    desc: "My year old portfolio website :), with over eng. elements and animations. ",
-    logo: "/assets/projects/dru_logo.png",
+    desc: "My year old portfolio website :), with over engineered elements and animations. ",
+    logo: "/assets/projects/dru-logo.png",
     banner: "/assets/projects/terminalinvaderes.png",
     link: "https://dhruvsahoo.vercel.app/",
     github: "https://github.com/Dru-429/Portfolio",
