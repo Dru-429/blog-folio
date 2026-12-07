@@ -148,7 +148,7 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
               <span className="absolute -left-10" aria-hidden>➜</span>
               <span className="underline underline-offset-2">Projects</span>
             </h2>
-            <div className="mt-10 grid gap-x-10 gap-12 overflow-visible sm:grid-cols-2">
+            <div className="mt-7 grid gap-x-10 gap-15 overflow-visible sm:grid-cols-2">
               {projects.slice(0, 4).map((p) => (
                 <ProjectCard key={p.name} project={p} />
               ))}
@@ -217,14 +217,16 @@ function ProjectCard({ project: p }: { project: Project }) {
           <span className="text-micro text-right opacity-70">darft ↗</span>
         )}
       </div>
-      <PicBox
-        h="h-[calc(var(--line)*4.5)] -mt-2"
-        src={p.banner}
-        picRef={picRef}
-        highlightOverlay={overlay}
-      />
+      <a href={p.link} target="_blank" rel="noreferrer" aria-label={`${p.name} project, ${p.desc}`}>
+        <PicBox
+          h="h-[calc(var(--line)*4.5)] -mt-2"
+          src={p.banner}
+          picRef={picRef}
+          highlightOverlay={overlay}
+        />
+      </a>
       <div className="project-note -mt-2 flex items-center justify-between gap-3">
-        <h3 className="type-h3 text-ink-dark">{p.name}</h3>
+        <a className="type-h3 text-ink-dark" href={p.link} target="_blank" rel="noreferrer">{p.name}</a>
         {p.github ? (
           <a className=" project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link" href={p.github} target="_blank" rel="noreferrer" aria-label={`${p.name} on GitHub, ${p.stars ?? "unknown"} stars`}>
             <span>{p.stars ?? "—"}</span>

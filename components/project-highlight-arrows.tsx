@@ -95,7 +95,7 @@ function Overlay({ layouts, size, fading }: { layouts: Layout[]; size: { w: numb
               opacity: fading || !drawn ? 0 : 0.88,
               transition: fading
                 ? fadeOut
-                : `stroke-dashoffset ${DRAW}ms cubic-bezier(0.4,0,0.2,1) ${i * STAGGER}ms, opacity 200ms ease ${i * STAGGER}ms`,
+                : `stroke-dashoffset ${DRAW}ms cubic-bezier(0.4,0,0.2,1) ${i * STAGGER}ms, opacity 180ms ease ${i * STAGGER}ms`,
             }}
           />
           <text
@@ -104,10 +104,10 @@ function Overlay({ layouts, size, fading }: { layouts: Layout[]; size: { w: numb
             y={l.y}
             textAnchor="middle"
             fill="var(--ink-dark)"
-            fontSize={17}
+            fontSize={21}
             style={{
               opacity: fading || !drawn ? 0 : 1,
-              transition: fading ? fadeOut : `opacity 320ms ease ${i * STAGGER + DRAW - 80}ms`,
+              transition: fading ? fadeOut : `opacity 200ms ease ${i * STAGGER + DRAW - 80}ms`,
             }}
           >
             {l.text}

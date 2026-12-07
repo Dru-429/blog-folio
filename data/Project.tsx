@@ -46,7 +46,7 @@ export const projects: Project[] = [
     stars: 5,
     highlights: [
       { text: "1k + downloads", position: Top },
-      { text: "Built on NPM", position: Right },
+      { text: "Live on NPM", position: Right },
     ],
   },
   {
@@ -54,8 +54,8 @@ export const projects: Project[] = [
     desc: "Explor best desinged websites ranked by ELO rating. Uploads urs and play to explore others.",
     logo: logoPlaceholder,
     banner: "/assets/projects/xfolios.png",
-    link: "https://terminalinvader.vercel.app/",
-    github: "https://github.com/Dru-429/Terminal-invaders",
+    link: "https://xfolios.vercel.app/",
+    github: "https://github.com/Dru-429/xfolios",
     stars: 0,
     highlights: [
       { text: "under Construction", position: Left },
@@ -74,4 +74,39 @@ export const projects: Project[] = [
       { text: "1.2K+ visitors", position: Right },
     ],
   },
+
+  {
+    name: "Roadster Rush",
+    desc: "Drive n fly Tesla Roadster at the busiest Bangalore roads. With the real traffics and noise all around.",
+    logo: "/assets/projects/roadster_rush_logo.png",
+    banner: "/assets/projects/githubwrapped.png",
+    link: "https://roadsterrushblr.vercel.app/",
+    github: "https://github.com/Dru-429/roadster-rush",
+    stars: 13,
+    highlights: [
+    ],
+  },
+  {
+    name: "Portfolio",
+    desc: "My year old portfolio website :), with over eng. elements and animations. ",
+    logo: "/assets/projects/dru_logo.png",
+    banner: "/assets/projects/terminalinvaderes.png",
+    link: "https://dhruvsahoo.vercel.app/",
+    github: "https://github.com/Dru-429/Portfolio",
+    stars: 5,
+    highlights: [
+    ],
+  },
+  {
+    name: "Wall em",
+    desc: "Building a auto update wallpaper app, where u could dump photos, progress bar, todos and more. ",
+    logo: logoPlaceholder,
+    banner: "/assets/projects/terminalinvaderes.png",
+    link: "https://github.com/Dru-429/wall-em",
+    github: "https://github.com/Dru-429/wall-em",
+    stars: 5,
+    highlights: [
+    ],
+  },
+
 ];
