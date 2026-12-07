@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { realtimeDate } from "@/lib/date";
 import { ALargeSmall, PencilLine } from "lucide-react";
 import { FallScene } from "@/components/fall-scene";
@@ -9,7 +9,8 @@ import { GithubActivity } from "@/components/github-activity";
 import { SpiderCursor } from "./spider-coursor";
 import { SpiderSense } from "./spider-sense";
 import { MoreFromMe } from "./more-from-me";
-import { projects } from "@/data/Project";
+import { projects, type Project } from "@/data/Project";
+import { useProjectHighlightArrows } from "@/components/project-highlight-arrows";
 import { Footer } from "./footer";
 import Star from "./ui/Star";
 
@@ -24,17 +25,32 @@ function Tapes() {
   );
 }
 
-function PicBox({ h, src, label = "Pic" }: { h: string; src?: string; label?: string }) {
+function PicBox({
+  h,
+  src,
+  label = "Pic",
+  picRef,
+  highlightOverlay,
+}: {
+  h: string;
+  src?: string;
+  label?: string;
+  picRef?: RefObject<HTMLDivElement | null>;
+  highlightOverlay?: ReactNode;
+}) {
   return (
-    <div className={`picture-box p-2 relative overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper ${h}`}>
-      <Tapes />
-      {src ? (
-        <img className="absolute inset-0 h-full w-full object-cover p-1 rounded-xl" src={src} alt="Project-picture" />
-      ) : (
-        <div className="flex h-full items-center justify-center">
-          <span className="picture-label type-micro text-ink-dark/70">{label}</span>
-        </div>
-      )}
+    <div ref={picRef} className={`relative overflow-visible ${h}`}>
+      {highlightOverlay}
+      <div className="picture-box relative h-full overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper p-2">
+        <Tapes />
+        {src ? (
+          <img className="absolute inset-0 h-full w-full cursor-pointer rounded-xl object-cover p-1 transition-all ease-in hover:scale-[98%]" src={src} alt="Project-picture" />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <span className="picture-label type-micro text-ink-dark/70">{label}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -80,7 +96,7 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
   return (
     <main ref={area} className={`portfolio flex min-h-screen flex-col gap-[var(--space-section)] bg-desk px-3 pb-10 pt-12 sm:pb-16 ${mono ? "is-mono font-mono-ui" : "font-hand"}`}>
       <ScrollBlur />
-      <article className="sheet relative mx-auto w-full max-w-3xl text-ink">
+      <article className="sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink">
         <SheetChrome
           header={
             <>
@@ -132,7 +148,7 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
               <span className="absolute -left-10" aria-hidden>➜</span>
               <span className="underline underline-offset-2">Projects</span>
             </h2>
-            <div className="mt-10 grid gap-x-10 gap-12 sm:grid-cols-2">
+            <div className="mt-10 grid gap-x-10 gap-12 overflow-visible sm:grid-cols-2">
               {projects.slice(0, 4).map((p) => (
                 <ProjectCard key={p.name} project={p} />
               ))}
@@ -168,34 +184,59 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
   );
 }
 
-function ProjectCard({ project: p }: { project: (typeof projects)[number] }) {
+function ProjectCard({ project: p }: { project: Project }) {
+  const picRef = useRef<HTMLDivElement>(null);
+  const { show, hide, overlay } = useProjectHighlightArrows(p.highlights, picRef);
+
   return (
-      <article>
-        <div className="relative -top-1 text-right text-yellow-300">
-          {p.link ? (
-            <a className=" notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer" href={p.link} target="_blank" rel="noreferrer">
-              live ↗
-            </a>
-          ) : (
-            <a className=" notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer" href={p.link} target="_blank" rel="noreferrer">
-              darft ↗
-            </a>            
-          )}
-        </div>
-        <PicBox h="h-[calc(var(--line)*4.5)] -mt-2" src={p.banner} />
-        <div className="project-note -mt-2 flex items-center justify-between gap-3">
-          <h3 className="type-h3 text-ink-dark">{p.name}</h3>
-          {p.github ? (
-            <a className=" project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link" href={p.github} target="_blank" rel="noreferrer" aria-label={`${p.name} on GitHub, ${p.stars ?? "unknown"} stars`}>
-              <Star size={32}  /><span>{p.stars ?? "—"}</span>
-            </a>
-          ) : (
-            <span className="project-stars type-caption inline-flex shrink-0 items-center gap-1" title="GitHub repository not provided">
-              <Star size={32} /><span>—</span>
-            </span>
-          )}
-        </div>
-        <p className="relative pt-2 type-body-inline text-ink">{p.desc}</p>
-      </article>
+    <article
+      className="relative overflow-visible outline-none transition-transform duration-300 ease-out [@media(hover:hover)]:hover:scale-[1.03] focus-within:scale-[1.03]"
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hide();
+      }}
+      onTouchStart={() => show()}
+      tabIndex={0}
+      aria-label={`${p.name} project`}
+    >
+      {p.highlights.length > 0 ? (
+        <ul className="sr-only">
+          {p.highlights.map((h) => (
+            <li key={h.text}>{h.text}</li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="relative -top-1 text-right text-yellow-300">
+        {p.link ? (
+          <a className=" notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer" href={p.link} target="_blank" rel="noreferrer">
+            live ↗
+          </a>
+        ) : (
+          <span className="text-micro text-right opacity-70">darft ↗</span>
+        )}
+      </div>
+      <PicBox
+        h="h-[calc(var(--line)*4.5)] -mt-2"
+        src={p.banner}
+        picRef={picRef}
+        highlightOverlay={overlay}
+      />
+      <div className="project-note -mt-2 flex items-center justify-between gap-3">
+        <h3 className="type-h3 text-ink-dark">{p.name}</h3>
+        {p.github ? (
+          <a className=" project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link" href={p.github} target="_blank" rel="noreferrer" aria-label={`${p.name} on GitHub, ${p.stars ?? "unknown"} stars`}>
+            <span>{p.stars ?? "—"}</span>
+            <Star size={32}  />
+          </a>
+        ) : (
+          <span className="project-stars type-caption inline-flex shrink-0 items-center gap-1" title="GitHub repository not provided">
+            <Star size={32} /><span>—</span>
+          </span>
+        )}
+      </div>
+      <p className="relative pt-2 type-body-inline text-ink">{p.desc}</p>
+    </article>
   );
 }
