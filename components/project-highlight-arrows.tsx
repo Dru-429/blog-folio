@@ -1,19 +1,21 @@
 "use client";
 
-import { Left, Right, Top, type ProjectHighlight } from "@/data/Project";
+import { Left, Right, Top, Bottom, type ProjectHighlight } from "@/data/Project";
 import { Caveat } from "next/font/google";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600"] });
 
 const PAD = 110;
-const OUT = 72; // arrow length outward from card
+const OUT = 72; // arrow length for left / right / bottom
+const OUT_TOP = 40; // shorter arrow for the top
+const GAP = 4; // space between arrow tip and text
 const LABEL_H = 24;
 const STAGGER = 100;
 const DRAW = 520;
 const FADE = 280;
 
-type Layout = { text: string; path: string; x: number; y: number; anchor: "start" | "middle" | "end" };
+type Layout = { text: string; path: string; x: number; y: number };
 
 function arrowPath(sx: number, sy: number, ex: number, ey: number) {
   const len = Math.hypot(ex - sx, ey - sy) || 1;
@@ -37,16 +39,25 @@ function buildLayouts(highlights: ProjectHighlight[], w: number, h: number, touc
 
     const sx = horiz ? (position === Left ? PAD : PAD + w) : PAD + w * along;
     const sy = horiz ? PAD + h * along : position === Top ? PAD : PAD + h;
-    let lx = horiz ? (position === Left ? PAD - OUT - lw : PAD + w + OUT) : sx - lw / 2;
-    const ly = horiz ? sy - LABEL_H / 2 : position === Top ? PAD - OUT - LABEL_H : PAD + h + OUT;
-    const anchor = position === Left ? "end" : position === Right ? "start" : "middle";
+
+    // label box position (text is always centered in it)
+    let lx: number, ly: number;
+    if (position === Top) [lx, ly] = [sx - lw / 2, PAD - OUT_TOP - LABEL_H];
+    else if (position === Bottom) [lx, ly] = [sx - lw / 2, PAD + h + OUT];
+    else if (position === Left) [lx, ly] = [PAD - OUT - lw / 2, sy + GAP]; // text below the tip
+    else [lx, ly] = [PAD + w + OUT - lw / 2, sy - GAP - LABEL_H]; // text above the tip
 
     // on touch devices keep labels inside the viewport horizontally
     if (touch) lx = Math.min(Math.max(svgLeft + lx, 12), window.innerWidth - 12 - lw) - svgLeft;
 
-    const ex = anchor === "end" ? lx + lw : anchor === "start" ? lx : lx + lw / 2;
-    const ey = ly + LABEL_H / 2;
-    return { text, path: arrowPath(sx, sy, ex, ey), x: ex, y: ly + LABEL_H * 0.78, anchor };
+    // arrow tip: top-middle of text (left), bottom-middle of text (right)
+    const ex = lx + lw / 2;
+    const ey =
+      position === Top ? ly + LABEL_H + GAP // tip just below the text
+      : position === Bottom ? ly - GAP // tip just above the text
+      : position === Left ? ly - GAP
+      : ly + LABEL_H + GAP;
+    return { text, path: arrowPath(sx, sy, ex, ey), x: ex, y: ly + LABEL_H * 0.78 };
   });
 }
 
@@ -91,7 +102,7 @@ function Overlay({ layouts, size, fading }: { layouts: Layout[]; size: { w: numb
             className={caveat.className}
             x={l.x}
             y={l.y}
-            textAnchor={l.anchor}
+            textAnchor="middle"
             fill="var(--ink-dark)"
             fontSize={17}
             style={{
