@@ -33,9 +33,7 @@ export const projects: Project[] = [
     github: "https://github.com/Dru-429/github-wrapped",
     stars: 13,
     highlights: [
-      { text: "10k+ visits", position: Top },
-      { text: "Year in code recap", position: Left },
-      { text: "13 GitHub stars", position: Right },
+      { text: "1.4k+ users", position: Left },
     ],
   },
   {
@@ -47,9 +45,8 @@ export const projects: Project[] = [
     github: "https://github.com/Dru-429/Terminal-invaders",
     stars: 5,
     highlights: [
-      { text: "Play in the terminal", position: Top },
-      { text: "Built in 2 weeks", position: Bottom },
-      { text: "Retro arcade feel", position: Right },
+      { text: "1k + downloads", position: Top },
+      { text: "Built on NPM", position: Right },
     ],
   },
   {
@@ -61,9 +58,8 @@ export const projects: Project[] = [
     github: "https://github.com/Dru-429/Terminal-invaders",
     stars: 0,
     highlights: [
-      { text: "ELO-ranked portfolios", position: Left },
-      { text: "Upload & explore", position: Top },
-      { text: "Design discovery", position: Bottom },
+      { text: "under Construction", position: Left },
+      { text: "Be the beta tester", position: Top },
     ],
   },
   {
@@ -75,9 +71,7 @@ export const projects: Project[] = [
     github: "https://github.com/Dru-429/github-wrapped",
     stars: 11,
     highlights: [
-      { text: "One-fetch README", position: Top },
-      { text: "CLI aesthetics", position: Left },
-      { text: "11 GitHub stars", position: Right },
+      { text: "1.2K+ visitors", position: Right },
     ],
   },
 ];

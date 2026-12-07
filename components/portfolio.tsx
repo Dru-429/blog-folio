@@ -39,7 +39,7 @@ function PicBox({
   highlightOverlay?: ReactNode;
 }) {
   return (
-    <div ref={picRef} className={`relative overflow-visible ${h}`}>
+    <div ref={picRef} className={`relative overflow-visible ${h} transition-transform duration-300 ease-out [@media(hover:hover)]:hover:scale-[1.03] focus-within:scale-[1.03]`}>
       {highlightOverlay}
       <div className="picture-box relative h-full overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper p-2">
         <Tapes />
@@ -190,7 +190,7 @@ function ProjectCard({ project: p }: { project: Project }) {
 
   return (
     <article
-      className="relative overflow-visible outline-none transition-transform duration-300 ease-out [@media(hover:hover)]:hover:scale-[1.03] focus-within:scale-[1.03]"
+      className="relative overflow-visible outline-none "
       onMouseEnter={show}
       onMouseLeave={hide}
       onFocus={show}
