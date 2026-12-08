@@ -26,12 +26,22 @@ function arrowPath(sx: number, sy: number, ex: number, ey: number) {
   return `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey} ${head(-0.55)} ${head(0.55)}`;
 }
 
-function buildLayouts(highlights: ProjectHighlight[], w: number, h: number, touch: boolean, svgLeft: number) {
+function buildLayouts(highlights: ProjectHighlight[], w: number, h: number, svgLeft: number) {
+  const scale = Math.min(1, w / 320);
+  const out = OUT * scale;
+  const compact = window.matchMedia('(width < 640px)').matches;
+  const positioned = highlights.map(highlight => ({
+    ...highlight,
+    position: compact
+      ? highlight.position === Left ? Top : highlight.position === Right ? Bottom : highlight.position
+      : highlight.position,
+    inward: highlight.position === Right,
+  }));
   const totals: Record<string, number> = {};
   const seen: Record<string, number> = {};
-  highlights.forEach((p) => (totals[p.position] = (totals[p.position] ?? 0) + 1));
+  positioned.forEach((p) => (totals[p.position] = (totals[p.position] ?? 0) + 1));
 
-  return highlights.map(({ text, position }): Layout => {
+  return positioned.map(({ text, position, inward }): Layout => {
     const i = (seen[position] = (seen[position] ?? -1) + 1);
     const along = (i + 1) / (totals[position]! + 1);
     const lw = Math.max(52, text.length * 7.2);
@@ -43,12 +53,12 @@ function buildLayouts(highlights: ProjectHighlight[], w: number, h: number, touc
     // label box position (text is always centered in it)
     let lx: number, ly: number;
     if (position === Top) [lx, ly] = [sx - lw / 2, PAD - OUT_TOP - LABEL_H];
-    else if (position === Bottom) [lx, ly] = [sx - lw / 2, PAD + h + OUT];
-    else if (position === Left) [lx, ly] = [PAD - OUT - lw / 2, sy + GAP]; // text below the tip
-    else [lx, ly] = [PAD + w + OUT - lw / 2, sy - GAP - LABEL_H]; // text above the tip
+    else if (position === Bottom) [lx, ly] = [sx - lw / 2, PAD + h + out];
+    else if (position === Left) [lx, ly] = [PAD - out - lw / 2, sy + GAP]; // text below the tip
+    else [lx, ly] = [PAD + w + out - lw / 2, sy - GAP - LABEL_H]; // text above the tail
 
-    // on touch devices keep labels inside the viewport horizontally
-    if (touch) lx = Math.min(Math.max(svgLeft + lx, 12), window.innerWidth - 12 - lw) - svgLeft;
+    // Keep labels visible on narrow screens, including desktop windows.
+    lx = Math.min(Math.max(svgLeft + lx, 12), document.documentElement.clientWidth - 12 - lw) - svgLeft;
 
     // arrow tip: top-middle of text (left), bottom-middle of text (right)
     const ex = lx + lw / 2;
@@ -57,7 +67,13 @@ function buildLayouts(highlights: ProjectHighlight[], w: number, h: number, touc
       : position === Bottom ? ly - GAP // tip just above the text
       : position === Left ? ly - GAP
       : ly + LABEL_H + GAP;
-    return { text, path: arrowPath(sx, sy, ex, ey), x: ex, y: ly + LABEL_H * 0.78 };
+    // Leave room for an inward-pointing tip when the right label is clamped.
+    const rightTip = Math.min(sx, ex - 32 * scale);
+    const path = position === Right
+      ? arrowPath(ex, ey, rightTip, sy)
+      : inward ? arrowPath(ex, ey, sx, sy)
+      : arrowPath(sx, sy, ex, ey);
+    return { text, path, x: ex, y: ly + LABEL_H * 0.78 };
   });
 }
 
@@ -68,16 +84,14 @@ function Overlay({ layouts, size, fading }: { layouts: Layout[]; size: { w: numb
     return () => clearTimeout(id);
   }, []);
 
-  const W = size.w + PAD * 2;
-  const H = size.h + PAD * 2;
   const fadeOut = `opacity ${FADE}ms ease`;
 
   return (
     <svg
       className="pointer-events-none absolute z-50 overflow-visible"
       aria-hidden
-      style={{ left: -PAD, top: -PAD, width: W, height: H }}
-      viewBox={`0 0 ${W} ${H}`}
+      style={{ left: 0, top: 0, width: size.w, height: size.h }}
+      viewBox={`${PAD} ${PAD} ${size.w} ${size.h}`}
     >
       {layouts.map((l, i) => (
         <g key={i}>
@@ -122,6 +136,23 @@ export function useProjectHighlightArrows(highlights: ProjectHighlight[], cardRe
   const [state, setState] = useState<{ layouts: Layout[]; size: { w: number; h: number } } | null>(null);
   const [fading, setFading] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const visible = state !== null;
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !visible) return;
+    const update = () => {
+      const { width, height, left } = el.getBoundingClientRect();
+      setState({ layouts: buildLayouts(highlights, width, height, left - PAD), size: { w: width, h: height } });
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [cardRef, highlights, visible]);
 
   const show = () => {
     const el = cardRef.current;
@@ -129,8 +160,7 @@ export function useProjectHighlightArrows(highlights: ProjectHighlight[], cardRe
     if (timer.current) clearTimeout(timer.current);
 
     const { width, height, left } = el.getBoundingClientRect();
-    const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
-    setState({ layouts: buildLayouts(highlights, width, height, touch, left - PAD), size: { w: width, h: height } });
+    setState({ layouts: buildLayouts(highlights, width, height, left - PAD), size: { w: width, h: height } });
     setFading(false);
   };
 

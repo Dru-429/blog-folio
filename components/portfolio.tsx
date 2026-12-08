@@ -214,14 +214,14 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
           <section className='mt-12' aria-labelledby='projects-heading'>
             <h2
               id='projects-heading'
-              className='type-h2 relative -top-10 text-ink-dark'
+              className='type-h2 relative top-7 md:top-10 text-ink-dark'
             >
               <span className='hidden md:absolute -left-10  ' aria-hidden>
                 ➜
               </span>
               <span className='underline underline-offset-2'>Projects</span>
             </h2>
-            <div className='mt-7 grid gap-x-10 gap-15 overflow-visible sm:grid-cols-2'>
+            <div className='mt-10 grid gap-x-10 gap-15 overflow-visible sm:mt-7 sm:grid-cols-2'>
               {projects.slice(0, 4).map(p => (
                 <ProjectCard key={p.name} project={p} />
               ))}

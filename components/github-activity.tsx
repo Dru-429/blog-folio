@@ -155,9 +155,9 @@ function ActivityGraph ({ total, contributions }: Activity) {
           })}
         </svg>
       </div>
-      <figcaption className='project-note flex items-center justify-between type-caption text-ink-dark'>
+      <figcaption className='project-note flex flex-wrap items-center justify-between gap-x-3 gap-y-1 type-caption text-ink-dark'>
         <span>{total} contributions in the last 10 months</span>
-        <span className='flex items-center gap-1.5'>
+        <span className='flex shrink-0 items-center gap-1.5'>
           <span className='gh-legend-less'>Less</span>
           <svg
             width={legendW}
