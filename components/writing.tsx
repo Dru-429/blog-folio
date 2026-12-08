@@ -2,7 +2,10 @@
 
 import { Piece, PIECES } from "@/data/Writing";
 import { Eye, Heart } from "lucide-react";
+import { animate, motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { useState } from "react";
+
+const NOTE_SNAP = { type: "spring" as const, stiffness: 380, damping: 34 };
 
 type Kind = "post" | "blog";
 
@@ -38,6 +41,7 @@ export function Writing() {
             <a
               key={item.title}
               href={item.href}
+              target="_blank"
               className={`${rowGrid} group relative top-1 min-h-[var(--line)] px-1 leading-line text-ink no-underline outline-none [.is-mono_&]:border-b [.is-mono_&]:border-ink/40`}
               onMouseEnter={() => setActive(index)}
               onFocus={() => setActive(index)}
@@ -120,14 +124,61 @@ function StickyNoteBadge({ kind }: { kind: Kind }) {
 }
 
 function StickyNote({ piece }: { piece: Piece | null }) {
+  const dragControls = useDragControls();
+  const reducedMotion = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const [dragging, setDragging] = useState(false);
+  const draggable = !reducedMotion;
+
+  const snapBack = () => {
+    animate(x, 0, NOTE_SNAP);
+    animate(y, 0, NOTE_SNAP);
+  };
+
   return (
     <aside
-      className="pointer-events-none absolute top-16 z-20 right-[calc(100%+var(--paper-margin)-0.5rem)] hidden w-[17.75rem] min-[1100px]:block"
+      className="absolute top-16 z-20 right-[calc(100%+var(--paper-margin)-0.5rem)] hidden w-[17.75rem] min-[1100px]:block"
       aria-hidden
     >
-      <div className="sticky-note relative flex h-[15.75rem] rotate-[3deg] flex-col overflow-hidden rounded-2xl bg-[oklch(0.93_0.09_98)] px-5 pt-7 pb-5 text-[oklch(0.32_0.03_85)] shadow-[2px_8px_18px_oklch(0_0_0/0.18)] [border-bottom-right-radius:28px_10px]">
+      <motion.div
+        className="sticky-note relative flex h-[15.75rem] flex-col overflow-hidden rounded-2xl bg-[oklch(0.93_0.09_98)] px-5 pt-7 pb-5 text-[oklch(0.32_0.03_85)] shadow-[2px_8px_18px_oklch(0_0_0/0.18)] [border-bottom-right-radius:28px_10px]"
+        style={{
+          x,
+          y,
+          rotate: dragging ? 7 : 3,
+          zIndex: dragging ? 40 : 20,
+        }}
+        transition={NOTE_SNAP}
+        drag={draggable}
+        dragControls={dragControls}
+        dragListener={false}
+        dragMomentum={false}
+        dragElastic={0.12}
+        onDragStart={() => setDragging(true)}
+        onDragEnd={() => {
+          setDragging(false);
+          snapBack();
+        }}
+        whileDrag={{
+          scale: 1.03,
+          boxShadow: "4px 14px 26px oklch(0 0 0 / 0.22)",
+        }}
+      >
         <NoteSparkle className="relative -top-4 left-[94%] text-[oklch(0.38_0.03_85)] opacity-90" />
-        <span className="absolute -top-2 left-1/2 h-5 w-[4.5rem] -translate-x-1/2 rotate-[-2deg] bg-white/50 shadow-[0_1px_2px_oklch(0_0_0/0.14)]" />
+        <span
+          className={`absolute -top-3 left-1/2 z-30 -translate-x-1/2 touch-none select-none ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}
+          onPointerDown={(event) => {
+            if (!draggable) return;
+            event.preventDefault();
+            dragControls.start(event);
+          }}
+        >
+          <span
+            className="block h-5 w-[4.5rem] rotate-[-2deg] bg-white/50 shadow-[0_1px_2px_oklch(0_0_0/0.14)]"
+            aria-hidden
+          />
+        </span>
         <span
           className="absolute right-0 bottom-0 size-8 bg-[linear-gradient(135deg,oklch(0_0_0/0.14)_48%,transparent_49%)]"
           aria-hidden
@@ -184,7 +235,7 @@ function StickyNote({ piece }: { piece: Piece | null }) {
             </footer>
           </>
         )}
-      </div>
+      </motion.div>
     </aside>
   );
 }

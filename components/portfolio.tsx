@@ -44,7 +44,7 @@ function PicBox({
       <div className="picture-box relative h-full overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper p-2">
         <Tapes />
         {src ? (
-          <img className="absolute inset-0 h-full w-full cursor-pointer rounded-xl object-cover p-1 transition-all ease-in hover:scale-[98%]" src={src} alt="Project-picture" />
+          <img className="absolute inset-0 h-full w-full cursor-pointer rounded-xl object-cover p-1 transition-all" src={src} alt="Project-picture" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <span className="picture-label type-micro text-ink-dark/70">{label}</span>
@@ -228,8 +228,8 @@ function ProjectCard({ project: p }: { project: Project }) {
       <div className="project-note -mt-2 flex items-center justify-between gap-3">
         <a className="type-h3 text-ink-dark" href={p.link} target="_blank" rel="noreferrer">{p.name}</a>
         {p.github ? (
-          <a className=" project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link" href={p.github} target="_blank" rel="noreferrer" aria-label={`${p.name} on GitHub, ${p.stars ?? "unknown"} stars`}>
-            <span>{p.stars ?? "—"}</span>
+          <a className="group project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link" href={p.github} target="_blank" rel="noreferrer" aria-label={`${p.name} on GitHub, ${p.stars ?? "unknown"} stars`}>
+            <span className="font-semibold group-hover:font-bold transition-all ease-in ">{p.stars ?? "—"}</span>
             <Star size={32}  />
           </a>
         ) : (
