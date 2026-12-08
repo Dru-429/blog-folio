@@ -38,7 +38,7 @@ export function Footer () {
           />
           <span> Caught in my web :D</span>
         </div>
-        <div className='w-'>
+        <div className="min-w-0 w-full">
           <h2 className='w-full text-2xl font-normal leading-line text-ink-dark [.is-mono_&]:text-xl max-sm:text-[1.375rem]'>
             Dhruv Sahoo
           </h2>

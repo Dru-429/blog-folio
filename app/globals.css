@@ -404,6 +404,11 @@
 }
 @utility font-hand { font-family: var(--font-hand); }
 @utility font-mono-ui { font-family: var(--font-mono); }
+/* Sticky preview: always Kalam, including when .is-mono is on <main> */
+.sticky-note,
+.is-mono .sticky-note {
+  font-family: var(--font-hand);
+}
 @utility leading-line { line-height: var(--line); }
 @utility sheet {
   background-color: var(--paper);
