@@ -27,6 +27,8 @@ type Phase = 'idle' | 'near' | 'click' | 'click2'
 const CAPTION_REF_W = 768 // max-w-3xl, the width w/h/font were designed at
 const HOLD_AFTER_LAST = 3200 // ms a click sequence stays up after its last caption
 const VIEW_AMOUNT = 0.1 // start the near comments once 10% of the scene is in view
+const COMPACT_W = 480 // below this scene width (px) we switch to the compact layout
+const COMPACT_MAX_CAPTIONS = 3 // max captions visible at once in compact mode
 
 /* ---------- scene data (from the original html) ---------- */
 
@@ -110,9 +112,9 @@ function tornEdges () {
 
 /* ---------- styles (scoped under .ss) ---------- */
 const CSS = `
-.ss{--sense-paper:var(--paper,oklch(0.975 0.008 85));--sense-rule:var(--rule,oklch(0.72 0.04 240 / 0.55));--sense-backdrop:oklch(0.14 0 0);--sense-fiber:oklch(0.98 0 0);--sense-type:oklch(0.94 0 0);width:100%}
+.ss{--sense-paper:var(--paper,oklch(0.975 0.008 85));--sense-rule:var(--rule,oklch(0.72 0.04 240 / 0.55));--sense-backdrop:oklch(0.14 0 0);--sense-fiber:oklch(0.98 0 0);--sense-type:oklch(0.94 0 0);width:100%;container-type:inline-size;container-name:ss}
 .ss[data-mono="true"]{--sense-paper:var(--desk,oklch(0.975 0.008 85))}
-.ss .tear{position:relative;container-type:inline-size;aspect-ratio:2.44/1;overflow:hidden;background:var(--sense-backdrop);border-radius:4px;margin:0}
+.ss .tear{--cap-k:1;position:relative;container-type:inline-size;aspect-ratio:2.44/1;overflow:hidden;background:var(--sense-backdrop);border-radius:4px;margin:0}
 .ss .big{position:absolute;left:-.5cqw;top:50%;transform:translateY(-50%);z-index:0;font-family:var(--font-archivo),Impact,"Arial Black",sans-serif;font-weight:900;font-size:min(10vw,92px);font-size:10.4cqw;line-height:1;white-space:nowrap;color:var(--sense-type);user-select:none}
 .ss .spk{position:absolute;right:2.5cqw;top:38%;width:24cqw;z-index:2;transform:scale(calc(1 + var(--i,0)*.3));transform-origin:center;pointer-events:none}
 .ss .spk .r{transform-box:fill-box;transform-origin:center;animation:ss-spin 14s linear infinite}
@@ -135,6 +137,16 @@ const CSS = `
 .ss .bolts img{position:absolute;opacity:0;will-change:transform,opacity;max-width:none;height:auto}
 .ss .face{position:absolute;border-radius:50%;z-index:5;cursor:pointer}
 .ss .face:focus-visible{outline:2px dashed var(--sense-type);outline-offset:5px}
+
+/* ---------- responsive: taller scene + bigger captions on small containers ---------- */
+@container ss (max-width:560px){
+  .ss .tear{aspect-ratio:1.7/1;--cap-k:1.35}
+}
+@container ss (max-width:400px){
+  .ss .tear{aspect-ratio:1.25/1;--cap-k:1.7}
+  .ss .fig{height:108%}
+}
+
 @media (prefers-reduced-motion:reduce){.ss .spk .r{animation:none}.ss .pap::before{transition:none}}
 `
 
@@ -148,20 +160,29 @@ type Shared = {
 }
 const OFFSCREEN = -1e4
 
-/** One comic caption box. Sizes use cqw so they scale with the strip. */
+/**
+ * One comic caption box.
+ * Sizes use cqw (scales with the scene) multiplied by --cap-k (set per breakpoint in the CSS),
+ * and the position is clamped so a caption can never spill outside the scene.
+ */
 function CaptionBox ({ c, reduced }: { c: Caption; reduced: boolean }) {
-  const cq = (px: number) => `${((px / CAPTION_REF_W) * 100).toFixed(3)}cqw`
+  const cq = (px: number) =>
+    `calc(${((px / CAPTION_REF_W) * 100).toFixed(3)}cqw * var(--cap-k, 1))`
+  const w = cq(c.w)
+  const h = cq(c.h)
+
   return (
     <motion.div
-      className='pointer-events-none absolute flex select-none items-center justify-center overflow-hidden border-[3px] border-[#111] bg-[radial-gradient(rgba(0,0,0,0.14)_1px,transparent_1px)] bg-[length:4px_4px] px-2 py-1 text-center font-[family-name:var(--font-archivo)] italic uppercase leading-[1.12] tracking-tight text-[#1a1a1a] shadow-[3px_3px_0_#111]'
+      className='pointer-events-none absolute flex select-none items-center justify-center overflow-hidden border-2 min-[480px]:border-[3px] border-[#111] bg-[radial-gradient(rgba(0,0,0,0.14)_1px,transparent_1px)] bg-[length:4px_4px] px-1 py-0.5 min-[480px]:px-2 min-[480px]:py-1 text-center font-[family-name:var(--font-archivo)] italic uppercase leading-[1.12] tracking-tight text-[#1a1a1a] shadow-[2px_2px_0_#111] min-[480px]:shadow-[3px_3px_0_#111]'
       style={{
-        left: `${c.x}%`,
-        top: `${c.y}%`,
-        width: cq(c.w),
-        height: cq(c.h),
+        // never let a caption spill outside the scene
+        left: `min(${c.x}%, calc(100% - ${w}))`,
+        top: `min(${c.y}%, calc(100% - ${h}))`,
+        width: w,
+        height: h,
         zIndex: c.z,
         backgroundColor: c.color,
-        fontSize: `max(9px, ${cq(Math.round(c.h * 0.3))})`
+        fontSize: `max(8px, ${cq(Math.round(c.h * 0.3))})`
       }}
       initial={
         reduced
@@ -226,6 +247,7 @@ export function SpiderSense ({
   const [phase, setPhase] = useState<Phase>('idle')
   const [run, setRun] = useState(0) // bump to restart the same phase
   const [visible, setVisible] = useState<string[]>([])
+  const [compact, setCompact] = useState(false) // narrow scene -> fewer captions
   const phaseRef = useRef<Phase>('idle')
   const clicksRef = useRef(0)
 
@@ -277,6 +299,17 @@ export function SpiderSense ({
     observer.observe(tear)
     return () => observer.disconnect()
   }, [startPhase, endPhase])
+
+  /* compact flag: only re-renders when the scene crosses the breakpoint */
+  useEffect(() => {
+    const tear = tearRef.current
+    if (!tear) return
+    const ro = new ResizeObserver(([entry]) => {
+      if (entry) setCompact(entry.contentRect.width < COMPACT_W)
+    })
+    ro.observe(tear)
+    return () => ro.disconnect()
+  }, [])
 
   const poke = () => {
     const S = shared.current,
@@ -616,13 +649,17 @@ export function SpiderSense ({
             aria-hidden='true'
           >
             <AnimatePresence>
-              {SPIDEY_COMMENTS.filter(c => visible.includes(c.id)).map(c => (
-                <CaptionBox key={c.id} c={c} reduced={reducedMotion} />
-              ))}
+              {SPIDEY_COMMENTS
+                .filter(c => visible.includes(c.id))
+                // compact (narrow) scenes show fewer captions; desktop shows all
+                .slice(0, compact ? COMPACT_MAX_CAPTIONS : undefined)
+                .map(c => (
+                  <CaptionBox key={c.id} c={c} reduced={reducedMotion} />
+                ))}
             </AnimatePresence>
           </div>
         </section>
       </div>
     </section>
   )
-}
+} 

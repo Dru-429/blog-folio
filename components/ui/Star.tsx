@@ -1,7 +1,7 @@
 import { useId, useMemo } from "react";
 import type { CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import type { HTMLMotionProps, Variants } from "motion/react";
+import type { SVGMotionProps, Variants } from "motion/react";
 
 /**
  * Hand-drawn star icon (drop-in replacement for lucide-react's <Star />).
@@ -17,7 +17,7 @@ import type { HTMLMotionProps, Variants } from "motion/react";
 
 export interface StarProps
   extends Omit<
-    HTMLMotionProps<"svg">,
+    SVGMotionProps<SVGSVGElement>,
     "width" | "height" | "fill" | "stroke" | "variants" | "initial" | "animate"
   > {
   /** Width & height in px (or any CSS length). Default 24. */

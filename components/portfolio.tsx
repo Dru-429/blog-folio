@@ -1,155 +1,220 @@
-"use client";
+'use client'
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { realtimeDate } from "@/lib/date";
-import { ALargeSmall, PencilLine } from "lucide-react";
-import { FallScene } from "@/components/fall-scene";
-import { GithubActivity } from "@/components/github-activity";
-import { SpiderCursor } from "./spider-coursor";
-import { SpiderSense } from "./spider-sense";
-import { MoreFromMe } from "./more-from-me";
-import { projects, type Project } from "@/data/Project";
-import { useProjectHighlightArrows } from "@/components/project-highlight-arrows";
-import { Footer } from "./footer";
-import Star from "./ui/Star";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject
+} from 'react'
+import { realtimeDate } from '@/lib/date'
+import { ALargeSmall, PencilLine } from 'lucide-react'
+import { FallScene } from '@/components/fall-scene'
+import { GithubActivity } from '@/components/github-activity'
+import { SpiderCursor } from './spider-coursor'
+import { SpiderSense } from './spider-sense'
+import { MoreFromMe } from './more-from-me'
+import { projects, type Project } from '@/data/Project'
+import { useProjectHighlightArrows } from '@/components/project-highlight-arrows'
+import { Footer } from './footer'
+import Star from './ui/Star'
 
-function Tapes() {
+function Tapes () {
   return (
     <>
-      <span className="tape absolute -left-4 -top-2 h-6 w-16 -rotate-[35deg] z-6 " />
-      <span className="tape absolute -right-4 -top-2 h-6 w-16 rotate-[35deg] z-6 " />
-      <span className="tape absolute -bottom-2 -left-4 h-6 w-16 rotate-[35deg] z-6 " />
-      <span className="tape absolute -bottom-2 -right-4 h-6 w-16 -rotate-[35deg]  z-6 " />
+      <span className='tape absolute -left-4 -top-2 h-6 w-16 -rotate-[35deg] z-6 ' />
+      <span className='tape absolute -right-4 -top-2 h-6 w-16 rotate-[35deg] z-6 ' />
+      <span className='tape absolute -bottom-2 -left-4 h-6 w-16 rotate-[35deg] z-6 ' />
+      <span className='tape absolute -bottom-2 -right-4 h-6 w-16 -rotate-[35deg]  z-6 ' />
     </>
-  );
+  )
 }
 
-function PicBox({
+function PicBox ({
   h,
   src,
-  label = "Pic",
+  label = 'Pic',
   picRef,
-  highlightOverlay,
+  highlightOverlay
 }: {
-  h: string;
-  src?: string;
-  label?: string;
-  picRef?: RefObject<HTMLDivElement | null>;
-  highlightOverlay?: ReactNode;
+  h: string
+  src?: string
+  label?: string
+  picRef?: RefObject<HTMLDivElement | null>
+  highlightOverlay?: ReactNode
 }) {
   return (
-    <div ref={picRef} className={`relative overflow-visible ${h} transition-transform duration-300 ease-out [@media(hover:hover)]:hover:scale-[1.03] focus-within:scale-[1.03]`}>
+    <div
+      ref={picRef}
+      className={`relative overflow-visible ${h} transition-transform duration-300 ease-out [@media(hover:hover)]:hover:scale-[1.03] focus-within:scale-[1.03]`}
+    >
       {highlightOverlay}
-      <div className="picture-box relative h-full overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper p-2">
+      <div className='picture-box relative h-full overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper p-2'>
         <Tapes />
         {src ? (
-          <img className="absolute inset-0 h-full w-full cursor-pointer rounded-xl object-cover p-1 transition-all" src={src} alt="Project-picture" />
+          <img
+            className='absolute inset-0 h-full w-full cursor-pointer rounded-xl object-cover p-1 transition-all'
+            src={src}
+            alt='Project-picture'
+          />
         ) : (
-          <div className="flex h-full items-center justify-center">
-            <span className="picture-label type-micro text-ink-dark/70">{label}</span>
+          <div className='flex h-full items-center justify-center'>
+            <span className='picture-label type-micro text-ink-dark/70'>
+              {label}
+            </span>
           </div>
         )}
       </div>
     </div>
-  );
+  )
 }
 
-function ScrollBlur() {
+function ScrollBlur () {
   return (
-    <div className="scroll-blur" aria-hidden="true">
+    <div className='scroll-blur' aria-hidden='true'>
       <span />
       <span />
       <span />
       <span />
     </div>
-  );
+  )
 }
 
-function SheetChrome({ header }: { header?: ReactNode }) {
+function SheetChrome ({ header }: { header?: ReactNode }) {
   return (
     <>
-      <div className="paper-rules" aria-hidden="true" />
-      <div className="paper-margin" aria-hidden="true" />
-      <div className="paper-holes pointer-events-none absolute left-5 top-0 flex h-full flex-col justify-around py-24">
-        {[0, 1, 2].map((i) => <span key={i} className="punch block h-6 w-6 rounded-full" />)}
+      <div className='paper-rules' aria-hidden='true' />
+      <div className='paper-margin' aria-hidden='true' />
+      <div className='paper-holes pointer-events-none absolute left-5 top-0 flex h-full flex-col justify-around py-24'>
+        {[0, 1, 2].map(i => (
+          <span key={i} className='punch block h-6 w-6 rounded-full' />
+        ))}
       </div>
-      <header className="header-rule flex items-end justify-between pl-4 pr-6" style={{ height: "var(--header-height)" }}>
+      <header
+        className='header-rule flex items-end justify-between pl-4 pr-6'
+        style={{ height: 'var(--header-height)' }}
+      >
         {header}
       </header>
     </>
-  );
+  )
 }
 
-export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
-  const [mono, setMono] = useState(false);
-  const [today, setToday] = useState<string | null>(null);
-  const area = useRef<HTMLDivElement>(null);
+export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
+  const [mono, setMono] = useState(false)
+  const [today, setToday] = useState<string | null>(null)
+  const area = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const update = () => setToday(realtimeDate());
-    update();
-    const id = window.setInterval(update, 60_000);
-    return () => window.clearInterval(id);
-  }, []);
+    const update = () => setToday(realtimeDate())
+    update()
+    const id = window.setInterval(update, 60_000)
+    return () => window.clearInterval(id)
+  }, [])
 
   return (
-    <main ref={area} className={`portfolio flex min-h-screen flex-col gap-[var(--space-section)] bg-desk px-3 pb-10 pt-12 sm:pb-16 ${mono ? "is-mono font-mono-ui" : "font-hand"}`}>
+    <main
+      ref={area}
+      className={`portfolio flex min-h-screen flex-col gap-[var(--space-section)] bg-desk px-3 pb-10 pt-12 sm:pb-16 ${
+        mono ? 'is-mono font-mono-ui' : 'font-hand'
+      }`}
+    >
       <ScrollBlur />
-      <article className="sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink">
+      <article className='sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome
           header={
             <>
-              <span className="paper-date type-body text-ink-dark">{today}</span>
+              <span className='paper-date type-body text-ink-dark'>
+                {today}
+              </span>
               <button
-                type="button"
-                className="font-toggle"
-                role="switch"
+                type='button'
+                className='font-toggle'
+                role='switch'
                 aria-checked={mono}
-                aria-label="Use monospace font"
-                onClick={() => setMono((on) => !on)}
+                aria-label='Use monospace font'
+                onClick={() => setMono(on => !on)}
               >
-                <span className="font-toggle-face">
-                  <ALargeSmall className="font-toggle-glyph" aria-hidden />
-                  <PencilLine className="font-toggle-glyph" aria-hidden />
-                  <span className="font-toggle-thumb" aria-hidden />
+                <span className='font-toggle-face'>
+                  <ALargeSmall className='font-toggle-glyph' aria-hidden />
+                  <PencilLine className='font-toggle-glyph' aria-hidden />
+                  <span className='font-toggle-thumb' aria-hidden />
                 </span>
               </button>
             </>
           }
         />
 
-        <div className="notebook-content pb-[var(--line)] pr-6 sm:pr-8">
-          <header className="notebook-section">
-            <h1 className="type-h2 relative text-ink-dark">
-              <span className="absolute -left-10" aria-hidden>➜</span>
-              <span className="underline underline-offset-2">Dhruv Sahoo</span>
+        <div className='notebook-content pb-[var(--line)] pr-6 sm:pr-8'>
+          <header className='notebook-section'>
+            <h1 className='type-h2 relative text-ink-dark'>
+              <span className='absolute -left-10' aria-hidden>
+                ➜
+              </span>
+              <span className='underline underline-offset-2'>Dhruv Sahoo</span>
             </h1>
           </header>
 
-          <ul className="notebook-list type-body list-none p-0 mt-7.5 text-ink in-[.is-mono]:tracking-widest ">
+          <ul className='notebook-list type-body list-none p-0 mt-7.5 text-ink in-[.is-mono]:tracking-widest '>
             <li>I&apos;m Dhruv, 21, a design engineer from Delhi, India.</li>
-            <li>My interests span a wide spectrum: visuals, web, maths, software, &amp; games.</li>
-            <li>This notebook holds some of my <s className="opacity-70">unfinished</s> experiments, hope u enjoy them :D</li>
             <li>
-              Skip <s className="opacity-70">the resume</s> find me on{" "}
-              <a className="dotted-underline notebook-link" href="https://github.com/dru-429" target="_blank" rel="noreferrer">GitHub</a>,{" "}
-              <a className="dotted-underline" href="https://x.co/10xdhruv" target="_blank" rel="noreferrer">X (Twitter)</a>,{" "}
-              <a className="dotted-underline" href="https://linkedin.com/in/dhruvsahoo" target="_blank" rel="noreferrer">LinkedIn</a>.
+              My interests span a wide spectrum: visuals, web, maths, software,
+              &amp; games.
+            </li>
+            <li>
+              This notebook holds some of my{' '}
+              <s className='opacity-70'>unfinished</s> experiments, hope u enjoy
+              them :D
+            </li>
+            <li>
+              Skip <s className='opacity-70'>the resume</s> find me on{' '}
+              <a
+                className='dotted-underline notebook-link'
+                href='https://github.com/dru-429'
+                target='_blank'
+                rel='noreferrer'
+              >
+                GitHub
+              </a>
+              ,{' '}
+              <a
+                className='dotted-underline'
+                href='https://x.co/10xdhruv'
+                target='_blank'
+                rel='noreferrer'
+              >
+                X (Twitter)
+              </a>
+              ,{' '}
+              <a
+                className='dotted-underline'
+                href='https://linkedin.com/in/dhruvsahoo'
+                target='_blank'
+                rel='noreferrer'
+              >
+                LinkedIn
+              </a>
+              .
             </li>
           </ul>
 
-          <div className="notebook-section">
+          <div className='notebook-section'>
             <FallScene />
           </div>
 
-          <section className="mt-12" aria-labelledby="projects-heading">
-            <h2 id="projects-heading" className="type-h2 relative -top-10 text-ink-dark">
-              <span className="absolute -left-10" aria-hidden>➜</span>
-              <span className="underline underline-offset-2">Projects</span>
+          <section className='mt-12' aria-labelledby='projects-heading'>
+            <h2
+              id='projects-heading'
+              className='type-h2 relative -top-10 text-ink-dark'
+            >
+              <span className='absolute -left-10' aria-hidden>
+                ➜
+              </span>
+              <span className='underline underline-offset-2'>Projects</span>
             </h2>
-            <div className="mt-7 grid gap-x-10 gap-15 overflow-visible sm:grid-cols-2">
-              {projects.slice(0, 4).map((p) => (
+            <div className='mt-7 grid gap-x-10 gap-15 overflow-visible sm:grid-cols-2'>
+              {projects.slice(0, 4).map(p => (
                 <ProjectCard key={p.name} project={p} />
               ))}
             </div>
@@ -157,88 +222,130 @@ export function Portfolio({ beforeFooter }: { beforeFooter?: ReactNode }) {
         </div>
       </article>
 
-      <article className="sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink">
+      <article className='sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome />
-        <div className="notebook-content pb-[var(--line)] pr-6 sm:pr-8">
-          <section className="notebook-section" aria-labelledby="github-activity-heading">
-            <h2 id="github-activity-heading" className="type-h2 relative text-ink-dark">
-              <span className="absolute -left-10" aria-hidden>➜</span>
-              <span className="underline underline-offset-2">GitHub Activity</span>
+        <div className='notebook-content pb-[var(--line)] pr-6 sm:pr-8'>
+          <section
+            className='notebook-section'
+            aria-labelledby='github-activity-heading'
+          >
+            <h2
+              id='github-activity-heading'
+              className='type-h2 relative text-ink-dark'
+            >
+              <span className='absolute -left-10' aria-hidden>
+                ➜
+              </span>
+              <span className='underline underline-offset-2'>
+                GitHub Activity
+              </span>
             </h2>
-            <div className="heading-gap ">
+            <div className='heading-gap '>
               <GithubActivity />
             </div>
           </section>
           <MoreFromMe />
-          <div className="notebook-section relative -left-30 min-w-3xl h-auto">
+          <div className='notebook-section relative h-auto w-full lg:-left-30 lg:min-w-3xl'>
             <SpiderSense mono={mono} trackRef={area} />
           </div>
           {beforeFooter}
-          <div className="notebook-section">
+          <div className='notebook-section'>
             <Footer />
           </div>
         </div>
       </article>
       {/* <SpiderCursor /> */}
     </main>
-  );
+  )
 }
 
-function ProjectCard({ project: p }: { project: Project }) {
-  const picRef = useRef<HTMLDivElement>(null);
-  const { show, hide, overlay } = useProjectHighlightArrows(p.highlights, picRef);
+function ProjectCard ({ project: p }: { project: Project }) {
+  const picRef = useRef<HTMLDivElement>(null)
+  const { show, hide, overlay } = useProjectHighlightArrows(
+    p.highlights,
+    picRef
+  )
 
   return (
     <article
-      className="relative overflow-visible outline-none "
+      className='relative overflow-visible outline-none '
       onMouseEnter={show}
       onMouseLeave={hide}
       onFocus={show}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hide();
+      onBlur={e => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hide()
       }}
       onTouchStart={() => show()}
       tabIndex={0}
       aria-label={`${p.name} project`}
     >
       {p.highlights.length > 0 ? (
-        <ul className="sr-only">
-          {p.highlights.map((h) => (
+        <ul className='sr-only'>
+          {p.highlights.map(h => (
             <li key={h.text}>{h.text}</li>
           ))}
         </ul>
       ) : null}
-      <div className="relative -top-1 text-right text-yellow-300">
+      <div className='relative -top-1 text-right text-yellow-300'>
         {p.link ? (
-          <a className=" notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer" href={p.link} target="_blank" rel="noreferrer">
+          <a
+            className=' notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer'
+            href={p.link}
+            target='_blank'
+            rel='noreferrer'
+          >
             live ↗
           </a>
         ) : (
-          <span className="text-micro text-right opacity-70">darft ↗</span>
+          <span className='text-micro text-right opacity-70'>darft ↗</span>
         )}
       </div>
-      <a href={p.link} target="_blank" rel="noreferrer" aria-label={`${p.name} project, ${p.desc}`}>
+      <a
+        href={p.link}
+        target='_blank'
+        rel='noreferrer'
+        aria-label={`${p.name} project, ${p.desc}`}
+      >
         <PicBox
-          h="h-[calc(var(--line)*4.5)] -mt-2"
+          h='h-[calc(var(--line)*4.5)] -mt-2'
           src={p.banner}
           picRef={picRef}
           highlightOverlay={overlay}
         />
       </a>
-      <div className="project-note -mt-2 flex items-center justify-between gap-3">
-        <a className="type-h3 text-ink-dark" href={p.link} target="_blank" rel="noreferrer">{p.name}</a>
+      <div className='project-note -mt-2 flex items-center justify-between gap-3'>
+        <a
+          className='type-h3 text-ink-dark'
+          href={p.link}
+          target='_blank'
+          rel='noreferrer'
+        >
+          {p.name}
+        </a>
         {p.github ? (
-          <a className="group project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link" href={p.github} target="_blank" rel="noreferrer" aria-label={`${p.name} on GitHub, ${p.stars ?? "unknown"} stars`}>
-            <span className="font-semibold group-hover:font-bold transition-all ease-in ">{p.stars ?? "—"}</span>
-            <Star size={32}  />
+          <a
+            className='group project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link'
+            href={p.github}
+            target='_blank'
+            rel='noreferrer'
+            aria-label={`${p.name} on GitHub, ${p.stars ?? 'unknown'} stars`}
+          >
+            <span className='font-semibold group-hover:font-bold transition-all ease-in '>
+              {p.stars ?? '—'}
+            </span>
+            <Star size={32} />
           </a>
         ) : (
-          <span className="project-stars type-caption inline-flex shrink-0 items-center gap-1" title="GitHub repository not provided">
-            <Star size={32} /><span>—</span>
+          <span
+            className='project-stars type-caption inline-flex shrink-0 items-center gap-1'
+            title='GitHub repository not provided'
+          >
+            <Star size={32} />
+            <span>—</span>
           </span>
         )}
       </div>
-      <p className="relative pt-2 type-body-inline text-ink">{p.desc}</p>
+      <p className='relative pt-2 type-body-inline text-ink'>{p.desc}</p>
     </article>
-  );
+  )
 }
