@@ -2,10 +2,68 @@
 
 import { Piece, PIECES } from "@/data/Writing";
 import { Eye, Heart } from "lucide-react";
-import { animate, motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useDragControls,
+  useMotionValue,
+  useReducedMotion,
+  type Variants,
+} from "motion/react";
 import { useState } from "react";
 
 const NOTE_SNAP = { type: "spring" as const, stiffness: 380, damping: 34 };
+
+const NOTE_CONTENT_EXIT_MS = 0.09;
+const NOTE_CONTENT_ENTER_MS = 0.18;
+const NOTE_CONTENT_STAGGER_MS = 20;
+const NOTE_CONTENT_EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+/** 0 = title line; 1 = body (and meta rows), +20ms fade-in delay */
+type NoteContentStagger = 0 | 1;
+
+function noteContentShellVariants(reduced: boolean): Variants {
+  if (reduced) {
+    return {
+      enter: { y: 0 },
+      visible: { y: 0 },
+      exit: { opacity: 1, y: 0 },
+    };
+  }
+  return {
+    enter: { y: 4 },
+    visible: {
+      y: 0,
+      transition: { duration: NOTE_CONTENT_ENTER_MS, ease: NOTE_CONTENT_EASE_OUT },
+    },
+    exit: {
+      opacity: 0,
+      y: -4,
+      transition: { duration: NOTE_CONTENT_EXIT_MS, ease: "easeIn" },
+    },
+  };
+}
+
+function noteContentLineVariants(reduced: boolean): Variants {
+  if (reduced) {
+    return {
+      enter: { opacity: 1 },
+      visible: { opacity: 1 },
+    };
+  }
+  return {
+    enter: { opacity: 0 },
+    visible: (tier: NoteContentStagger) => ({
+      opacity: 1,
+      transition: {
+        delay: (tier * NOTE_CONTENT_STAGGER_MS) / 1000,
+        duration: NOTE_CONTENT_ENTER_MS,
+        ease: NOTE_CONTENT_EASE_OUT,
+      },
+    }),
+  };
+}
 
 type Kind = "post" | "blog";
 
@@ -108,6 +166,88 @@ function NoteSparkle({ className }: { className?: string }) {
   );
 }
 
+function StickyNotePreview({ piece, reduced }: { piece: Piece; reduced: boolean }) {
+  const line = noteContentLineVariants(reduced);
+
+  return (
+    <>
+      <motion.div variants={line} custom={0} className="flex items-start justify-between gap-2 pr-7">
+        <StickyNoteBadge kind={piece.kind} />
+        <time className="shrink-0 pt-0.5 text-[12px] leading-none text-[oklch(0.42_0.03_85)]">
+          {piece.longDate}
+        </time>
+      </motion.div>
+
+      <motion.p
+        variants={line}
+        custom={0}
+        className="mt-3 line-clamp-2 text-[15px] leading-snug font-bold text-[oklch(0.28_0.03_85)]"
+      >
+        {piece.title}
+      </motion.p>
+      <motion.p
+        variants={line}
+        custom={1}
+        className="mt-2.5 line-clamp-3 text-[13px] leading-normal text-[oklch(0.44_0.03_85)]"
+      >
+        {piece.excerpt}
+      </motion.p>
+
+      <motion.footer
+        variants={line}
+        custom={1}
+        className="mt-auto relative flex shrink-0 items-center justify-between border-t border-[oklch(0.32_0.03_85/0.12)] text-[12px] text-[oklch(0.4_0.03_85)]"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <Eye className="size-3.5 stroke-[1.75]" aria-hidden />
+          {piece.meta}
+        </span>
+        <Heart className="size-3.5 stroke-[1.75] fill-red-400 absolute right-6" aria-hidden />
+        <span className="inline-flex items-center gap-1.5">{piece.likes}</span>
+      </motion.footer>
+    </>
+  );
+}
+
+function StickyNotePlaceholder({ reduced }: { reduced: boolean }) {
+  const line = noteContentLineVariants(reduced);
+
+  return (
+    <>
+      <motion.div variants={line} custom={0} className="flex items-start justify-between gap-2 pr-7">
+        <span className="inline-block rounded-md bg-[oklch(0.32_0.03_85/0.35)] px-2 py-0.5 text-[13px] text-[oklch(0.5_0.03_85)]">
+          Post
+        </span>
+        <span className="text-[12px] text-[oklch(0.48_0.03_85)]">—</span>
+      </motion.div>
+      <motion.p variants={line} custom={0} className="mt-3 line-clamp-2 text-[15px] leading-snug font-bold">
+        Hover a headline to peek inside
+      </motion.p>
+      <motion.p
+        variants={line}
+        custom={1}
+        className="mt-2.5 line-clamp-3 text-[13px] leading-normal text-[oklch(0.44_0.03_85)]"
+      >
+        A quick preview shows up here before you click.
+      </motion.p>
+      <motion.footer
+        variants={line}
+        custom={1}
+        className="mt-auto flex shrink-0 items-center justify-between border-t border-[oklch(0.32_0.03_85/0.12)] pt-3 text-[12px] text-[oklch(0.48_0.03_85)]"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <Eye className="size-3.5 stroke-[1.75]" aria-hidden />
+          —
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <Heart className="size-3.5 stroke-[1.75] fill-red-400" aria-hidden />
+          —
+        </span>
+      </motion.footer>
+    </>
+  );
+}
+
 function StickyNoteBadge({ kind }: { kind: Kind }) {
   const blog = kind === "blog";
   return (
@@ -184,57 +324,24 @@ function StickyNote({ piece }: { piece: Piece | null }) {
           aria-hidden
         />
 
-        {piece ? (
-          <>
-            <div className="flex items-start justify-between gap-2 pr-7">
-              <StickyNoteBadge kind={piece.kind} />
-              <time className="shrink-0 pt-0.5 text-[12px] leading-none text-[oklch(0.42_0.03_85)]">
-                {piece.longDate}
-              </time>
-            </div>
-
-            <p className="mt-3 line-clamp-2 text-[15px] leading-snug font-bold text-[oklch(0.28_0.03_85)]">
-              {piece.title}
-            </p>
-            <p className="mt-2.5 line-clamp-3 text-[13px] leading-normal text-[oklch(0.44_0.03_85)]">
-              {piece.excerpt}
-            </p>
-
-            <footer className="mt-auto relative flex shrink-0 items-center justify-between border-t border-[oklch(0.32_0.03_85/0.12)] text-[12px] text-[oklch(0.4_0.03_85)]">
-              <span className="inline-flex items-center gap-1.5">
-                <Eye className="size-3.5 stroke-[1.75]" aria-hidden />
-                {piece.meta}
-              </span>
-              <Heart className="size-3.5 stroke-[1.75] fill-red-400 absolute right-6" aria-hidden />
-              <span className="inline-flex items-center gap-1.5 ">
-                {piece.likes}
-              </span>
-            </footer>
-          </>
-        ) : (
-          <>
-            <div className="flex items-start justify-between gap-2 pr-7">
-              <span className="inline-block rounded-md bg-[oklch(0.32_0.03_85/0.35)] px-2 py-0.5 text-[13px] text-[oklch(0.5_0.03_85)]">
-                Post
-              </span>
-              <span className="text-[12px] text-[oklch(0.48_0.03_85)]">—</span>
-            </div>
-            <p className="mt-3 line-clamp-2 text-[15px] leading-snug font-bold">Hover a headline to peek inside</p>
-            <p className="mt-2.5 line-clamp-3 text-[13px] leading-normal text-[oklch(0.44_0.03_85)]">
-              A quick preview shows up here before you click.
-            </p>
-            <footer className="mt-auto flex shrink-0 items-center justify-between border-t border-[oklch(0.32_0.03_85/0.12)] pt-3 text-[12px] text-[oklch(0.48_0.03_85)]">
-              <span className="inline-flex items-center gap-1.5">
-                <Eye className="size-3.5 stroke-[1.75]" aria-hidden />
-                —
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Heart className="size-3.5 stroke-[1.75] fill-red-400" aria-hidden />
-                —
-              </span>
-            </footer>
-          </>
-        )}
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={piece?.title ?? "__placeholder__"}
+              className="flex min-h-0 flex-1 flex-col"
+              variants={noteContentShellVariants(!!reducedMotion)}
+              initial="enter"
+              animate="visible"
+              exit="exit"
+            >
+              {piece ? (
+                <StickyNotePreview piece={piece} reduced={!!reducedMotion} />
+              ) : (
+                <StickyNotePlaceholder reduced={!!reducedMotion} />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </motion.div>
     </aside>
   );
