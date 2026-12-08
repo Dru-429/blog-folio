@@ -52,7 +52,7 @@ function ProjectRow({ project: p }: { project: (typeof projects)[number] }) {
           </div>
         </div>
       </div>
-      <p className=" type-body-inline mt-0 tracking-tighter text-ink/97 w-full">{p.desc}</p>
+      <p className=" type-body-inline mt-0 tracking-tighter text-ink/97 text-[#e1e5ff] w-full">{p.desc}</p>
     </div>
   );
 }
