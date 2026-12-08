@@ -152,7 +152,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
           }
         />
 
-        <div className='sm:notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
+        <div className='notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
           <header className='notebook-section'>
             <h1 className='type-h2 relative text-ink-dark'>
               <span className='hidden md:absolute -left-10  ' aria-hidden>
@@ -232,7 +232,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
 
       <article className='sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome />
-        <div className=' sm:notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
+        <div className='notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
           <section
             className='notebook-section'
             aria-labelledby='github-activity-heading'

@@ -562,8 +562,11 @@
   .sheet, .paper-rules, .paper-margin, .header-rule, .header-rule::after, .paper-holes, .paper-date, .tape, .base-footer { transition: none; }
   .dotted-underline::after { transition: none; }
 }
-.notebook-content {
-  padding-left: calc(var(--paper-margin) + 1rem);
+@media (width >= 40rem) {
+  .notebook-content {
+    margin-left: var(--paper-margin);
+    padding-left: 1rem;
+  }
 }
 /* Sheet width while the footer sits in the padded column; mono keeps the column width. */
 .base-footer {
@@ -618,7 +621,6 @@
 }
 @media (max-width: 640px) {
   :root { --paper-margin: 3.5rem; }
-  .notebook-content { padding-left: calc(var(--paper-margin) + 0.75rem); }
   .base-footer { --sheet-pad-left: calc(var(--paper-margin) + 0.75rem); }
 }
 @utility header-rule {
