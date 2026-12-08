@@ -92,7 +92,7 @@ function SheetChrome ({ header }: { header?: ReactNode }) {
         ))}
       </div>
       <header
-        className='header-rule flex items-end justify-between pl-4 pr-6'
+        className='header-rule hidden sm:flex items-end justify-between pl-4 pr-6'
         style={{ height: 'var(--header-height)' }}
       >
         {header}
@@ -107,10 +107,16 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
   const area = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setMono(window.matchMedia('(width < 640px)').matches)
+    })
     const update = () => setToday(realtimeDate())
     update()
     const id = window.setInterval(update, 60_000)
-    return () => window.clearInterval(id)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearInterval(id)
+    }
   }, [])
 
   return (
@@ -125,7 +131,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
         <SheetChrome
           header={
             <>
-              <span className='paper-date type-body text-ink-dark'>
+              <span className='paper-date hidden md:relative type-body text-ink-dark'>
                 {today}
               </span>
               <button
@@ -156,51 +162,53 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
             </h1>
           </header>
 
-          <ul className='notebook-list type-body list-none p-0 mt-7.5 text-ink in-[.is-mono]:tracking-widest '>
-            <li>I&apos;m Dhruv, 21, a design engineer from Delhi, India.</li>
-            <li>
-              My interests span a wide spectrum: visuals, web, maths, software,
-              &amp; games.
-            </li>
-            <li>
-              This notebook holds some of my{' '}
-              <s className='opacity-70'>unfinished</s> experiments, hope u enjoy
-              them :D
-            </li>
-            <li>
-              Skip <s className='opacity-70'>the resume</s> find me on{' '}
-              <a
-                className='dotted-underline notebook-link'
-                href='https://github.com/dru-429'
-                target='_blank'
-                rel='noreferrer'
-              >
-                GitHub
-              </a>
-              ,{' '}
-              <a
-                className='dotted-underline'
-                href='https://x.co/10xdhruv'
-                target='_blank'
-                rel='noreferrer'
-              >
-                X (Twitter)
-              </a>
-              ,{' '}
-              <a
-                className='dotted-underline'
-                href='https://linkedin.com/in/dhruvsahoo'
-                target='_blank'
-                rel='noreferrer'
-              >
-                LinkedIn
-              </a>
-              .
-            </li>
-          </ul>
+          <div className="w-full flex sm:flex-col flex-col-reverse" >            
+            <ul className='notebook-list type-body list-none p-0 mt-7.5 text-ink in-[.is-mono]:tracking-widest '>
+              <li>I&apos;m Dhruv, 21, a design engineer from Delhi, India.</li>
+              <li>
+                My interests span a wide spectrum: visuals, web, maths, software,
+                &amp; games.
+              </li>
+              <li>
+                This notebook holds some of my{' '}
+                <s className='opacity-70'>unfinished</s> experiments, hope u enjoy
+                them :D
+              </li>
+              <li>
+                Skip <s className='opacity-70'>the resume</s> find me on{' '}
+                <a
+                  className='dotted-underline notebook-link'
+                  href='https://github.com/dru-429'
+                  target='_blank'
+                  rel='noreferrer'
+                >
+                  GitHub
+                </a>
+                ,{' '}
+                <a
+                  className='dotted-underline'
+                  href='https://x.co/10xdhruv'
+                  target='_blank'
+                  rel='noreferrer'
+                >
+                  X (Twitter)
+                </a>
+                ,{' '}
+                <a
+                  className='dotted-underline'
+                  href='https://linkedin.com/in/dhruvsahoo'
+                  target='_blank'
+                  rel='noreferrer'
+                >
+                  LinkedIn
+                </a>
+                .
+              </li>
+            </ul>
 
-          <div className='notebook-section'>
-            <FallScene />
+            <div className=' mt-10 sm:notebook-section'>
+              <FallScene />
+            </div>
           </div>
 
           <section className='mt-12' aria-labelledby='projects-heading'>

@@ -450,7 +450,9 @@
 .is-mono .paper-rules, .is-mono .header-rule::after { transform: scaleX(0); }
 .is-mono .paper-margin { transform: scaleY(0); }
 .is-mono .paper-holes, .is-mono .tape { opacity: 0; }
-.is-mono .paper-date { translate: var(--paper-margin) 0; }
+@media (width > 640px) {
+  .is-mono .paper-date { translate: var(--paper-margin) 0; }
+}
 .is-mono .sheet { background-color: transparent; box-shadow: none; }
 .font-toggle {
   position: relative;
