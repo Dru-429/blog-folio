@@ -116,12 +116,12 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
   return (
     <main
       ref={area}
-      className={`portfolio flex min-h-screen flex-col gap-[var(--space-section)] bg-desk px-3 pb-10 pt-12 sm:pb-16 ${
+      className={`portfolio flex min-h-screen flex-col gap-[var(--space-section)] bg-desk px-1 pt-2 pb-10 md:pt-12 sm:pb-16 ${
         mono ? 'is-mono font-mono-ui' : 'font-hand'
       }`}
     >
       <ScrollBlur />
-      <article className='sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink'>
+      <article className='sheet relative md:mx-auto w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome
           header={
             <>
@@ -146,10 +146,10 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
           }
         />
 
-        <div className='notebook-content pb-[var(--line)] pr-6 sm:pr-8'>
+        <div className='sm:notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
           <header className='notebook-section'>
             <h1 className='type-h2 relative text-ink-dark'>
-              <span className='absolute -left-10' aria-hidden>
+              <span className='hidden md:absolute -left-10  ' aria-hidden>
                 ➜
               </span>
               <span className='underline underline-offset-2'>Dhruv Sahoo</span>
@@ -208,7 +208,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
               id='projects-heading'
               className='type-h2 relative -top-10 text-ink-dark'
             >
-              <span className='absolute -left-10' aria-hidden>
+              <span className='hidden md:absolute -left-10  ' aria-hidden>
                 ➜
               </span>
               <span className='underline underline-offset-2'>Projects</span>
@@ -224,7 +224,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
 
       <article className='sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome />
-        <div className='notebook-content pb-[var(--line)] pr-6 sm:pr-8'>
+        <div className=' sm:notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
           <section
             className='notebook-section'
             aria-labelledby='github-activity-heading'
@@ -233,7 +233,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
               id='github-activity-heading'
               className='type-h2 relative text-ink-dark'
             >
-              <span className='absolute -left-10' aria-hidden>
+              <span className='hidden md:absolute -left-10  ' aria-hidden>
                 ➜
               </span>
               <span className='underline underline-offset-2'>
@@ -245,7 +245,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
             </div>
           </section>
           <MoreFromMe />
-          <div className='notebook-section relative h-auto w-full lg:-left-30 lg:min-w-3xl'>
+          <div className='notebook-section relative h-auto w-full3 lg:-left-30 lg:min-w-3xl'>
             <SpiderSense mono={mono} trackRef={area} />
           </div>
           {beforeFooter}

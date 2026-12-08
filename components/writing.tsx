@@ -77,7 +77,7 @@ export function Writing() {
   return (
     <section className="mt-10 relative mb-32 " aria-labelledby="writing-heading">
       <h2 id="writing-heading" className="type-h2 relative text-ink-dark">
-        <span className="absolute -left-10" aria-hidden>
+        <span className="hidden sm:absolute -left-10 " aria-hidden>
           ➜
         </span>
         <span className="underline underline-offset-2">Writing & posts</span>
