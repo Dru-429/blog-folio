@@ -12,6 +12,7 @@ import {
   type Variants,
 } from "motion/react";
 import { useState } from "react";
+import Arrow from "./ui/Arrow";
 
 const NOTE_SNAP = { type: "spring" as const, stiffness: 380, damping: 34 };
 
@@ -77,9 +78,7 @@ export function Writing() {
   return (
     <section className="mt-10 relative mb-32 " aria-labelledby="writing-heading">
       <h2 id="writing-heading" className="type-h2 relative text-ink-dark">
-        <span className="hidden sm:absolute -left-10 " aria-hidden>
-          ➜
-        </span>
+        <Arrow />
         <span className="underline underline-offset-2">Writing & posts</span>
         <span className="type-caption ml-2 text-ink">({PIECES.length})</span>
       </h2>

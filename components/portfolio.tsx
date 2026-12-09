@@ -19,6 +19,7 @@ import { projects, type Project } from '@/data/Project'
 import { useProjectHighlightArrows } from '@/components/project-highlight-arrows'
 import { Footer } from './footer'
 import Star from './ui/Star'
+import Arrow from './ui/Arrow'
 
 function Tapes () {
   return (
@@ -155,9 +156,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
         <div className='notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
           <header className='notebook-section'>
             <h1 className='type-h2 relative text-ink-dark'>
-              <span className='hidden md:absolute -left-10  ' aria-hidden>
-                ➜
-              </span>
+              <Arrow />
               <span className='underline underline-offset-2'>Dhruv Sahoo</span>
             </h1>
           </header>
@@ -216,9 +215,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
               id='projects-heading'
               className='type-h2 relative top-7 md:top-10 text-ink-dark'
             >
-              <span className='hidden md:absolute -left-10  ' aria-hidden>
-                ➜
-              </span>
+              <Arrow />
               <span className='underline underline-offset-2'>Projects</span>
             </h2>
             <div className='mt-10 grid gap-x-10 gap-15 overflow-visible sm:mt-7 sm:grid-cols-2'>
@@ -241,9 +238,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
               id='github-activity-heading'
               className='type-h2 relative text-ink-dark'
             >
-              <span className='hidden md:absolute -left-10  ' aria-hidden>
-                ➜
-              </span>
+              <Arrow />
               <span className='underline underline-offset-2'>
                 GitHub Activity
               </span>

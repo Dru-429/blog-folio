@@ -1,14 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { projects } from "@/data/Project";
+import Arrow from "./ui/Arrow";
 
 export function MoreFromMe() {
   return (
     <section className="more-from-me mt-16" aria-labelledby="more-from-me-heading">
       <h2 id="more-from-me-heading" className="type-h2 relative flex items-center gap-2 text-ink-dark">
-        <span className="hidden sm:absolute -left-10" aria-hidden>
-          ➜
-        </span>
+        <Arrow />
         <span className="underline underline-offset-2">More from me</span>
       </h2>
 
