@@ -47,7 +47,7 @@ function ProjectRow({ project: p }: { project: (typeof projects)[number] }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline ">
-            {title}
+            <h3>{title}</h3>
           </div>
         </div>
       </div>

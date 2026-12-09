@@ -1,5 +1,6 @@
 import telephone from '@/public/spidy-telephone.png'
 import Image from 'next/image'
+import { contactEmail, socialProfiles } from '@/data/Social'
 
 const CONTACTS: {
   label: string
@@ -9,19 +10,19 @@ const CONTACTS: {
 }[] = [
   {
     label: 'Email',
-    value: 'sahoo.dru@gmail.com',
-    href: 'mailto:sahoo.dru@gmail.com'
+    value: contactEmail,
+    href: `mailto:${contactEmail}`
   },
   {
     label: 'GitHub',
     value: 'dru-429',
-    href: 'https://github.com/dru-429',
+    href: socialProfiles.github,
     external: true
   },
   {
     label: 'X',
     value: '@10xdhruv',
-    href: 'https://x.com/10xdhruv',
+    href: socialProfiles.x,
     external: true
   }
 ]

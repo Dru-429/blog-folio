@@ -18,6 +18,7 @@ import { MoreFromMe } from './more-from-me'
 import { projects, type Project } from '@/data/Project'
 import { useProjectHighlightArrows } from '@/components/project-highlight-arrows'
 import { Footer } from './footer'
+import { socialProfiles } from '@/data/Social'
 import Star from './ui/Star'
 import Arrow from './ui/Arrow'
 
@@ -177,7 +178,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
                 Skip <s className='opacity-70'>the resume</s> find me on{' '}
                 <a
                   className='dotted-underline notebook-link'
-                  href='https://github.com/dru-429'
+                  href={socialProfiles.github}
                   target='_blank'
                   rel='noreferrer'
                 >
@@ -186,7 +187,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
                 ,{' '}
                 <a
                   className='dotted-underline'
-                  href='https://x.co/10xdhruv'
+                  href={socialProfiles.x}
                   target='_blank'
                   rel='noreferrer'
                 >
@@ -195,7 +196,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
                 ,{' '}
                 <a
                   className='dotted-underline'
-                  href='https://linkedin.com/in/dhruvsahoo'
+                  href={socialProfiles.linkedin}
                   target='_blank'
                   rel='noreferrer'
                 >
@@ -317,21 +318,16 @@ function ProjectCard ({ project: p }: { project: Project }) {
         />
       </a>
       <div className='project-note -mt-2 flex items-center justify-between gap-3'>
-        <a
-          className='type-h3 text-ink-dark'
-          href={p.link}
-          target='_blank'
-          rel='noreferrer'
-        >
-          {p.name}
-        </a>
+        <h3 className='type-h3 text-ink-dark'>
+          <a href={p.link} target='_blank' rel='noreferrer'>{p.name}</a>
+        </h3>
         {p.github ? (
           <a
             className='group project-stars type-caption inline-flex shrink-0 items-center gap-1 notebook-link'
             href={p.github}
             target='_blank'
             rel='noreferrer'
-            aria-label={`${p.name} on GitHub, ${p.stars ?? 'unknown'} stars`}
+            aria-label={`${p.name} source code on GitHub`}
           >
             <span className='font-semibold group-hover:font-bold transition-all ease-in '>
               {p.stars ?? '—'}
