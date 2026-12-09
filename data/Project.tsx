@@ -12,6 +12,7 @@ export type ProjectHighlight = {
 
 export type Project = {
   name: string;
+  live: boolean;
   desc: string;
   logo: string;
   banner: string;
@@ -26,6 +27,7 @@ const logoPlaceholder = "/assets/projects/placeholder-logo.svg";
 export const projects: Project[] = [
   {
     name: "GitHub Wrapped",
+    live: true,
     desc: "Get Spotify like year-in-code of your GitHub activities. Explore and share.",
     logo: logoPlaceholder,
     banner: "/assets/projects/githubwrapped.png",
@@ -38,6 +40,7 @@ export const projects: Project[] = [
   },
   {
     name: "Terminal Invaders",
+    live: true,
     desc: "Play Space Invaders at your terminal while ur agents running in the bg.",
     logo: logoPlaceholder,
     banner: "/assets/projects/terminalinvaderes.png",
@@ -51,6 +54,7 @@ export const projects: Project[] = [
   },
   {
     name: "Xfolios",
+    live: false,
     desc: "Explor best desinged websites ranked by ELO rating. Uploads urs and play to explore others.",
     logo: logoPlaceholder,
     banner: "/assets/projects/xfolios.png",
@@ -64,6 +68,7 @@ export const projects: Project[] = [
   },
   {
     name: "Terminal Readme",
+    live: true,
     desc: "Terminla style readme building tool, with a single fetch, build and copy.",
     logo: logoPlaceholder,
     banner: "/assets/projects/terminlareadme.png",
@@ -77,6 +82,7 @@ export const projects: Project[] = [
 
   {
     name: "Roadster Rush",
+    live: true,
     desc: "Drive n fly Tesla Roadster at the busiest Bangalore roads. With the real traffics and noise all around.",
     logo: "/assets/projects/roadster_rush_logo.png",
     banner: "/assets/projects/githubwrapped.png",
@@ -88,6 +94,7 @@ export const projects: Project[] = [
   },
   {
     name: "Portfolio",
+    live: true,
     desc: "My year old portfolio website :), with over engineered elements and animations. ",
     logo: "/assets/projects/dru-logo.png",
     banner: "/assets/projects/terminalinvaderes.png",
@@ -99,6 +106,7 @@ export const projects: Project[] = [
   },
   {
     name: "Wall em",
+    live: false,
     desc: "Building a auto update wallpaper app, where u could dump photos, progress bar, todos and more. ",
     logo: logoPlaceholder,
     banner: "/assets/projects/terminalinvaderes.png",

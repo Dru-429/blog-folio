@@ -128,7 +128,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
       }`}
     >
       <ScrollBlur />
-      <article className='sheet relative md:mx-auto w-full max-w-3xl overflow-visible text-ink'>
+      <article className='sheet relative w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome
           header={
             <>
@@ -227,7 +227,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
         </div>
       </article>
 
-      <article className='sheet relative mx-auto w-full max-w-3xl overflow-visible text-ink'>
+      <article className='sheet relative w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome />
         <div className='notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
           <section
@@ -289,8 +289,8 @@ function ProjectCard ({ project: p }: { project: Project }) {
           ))}
         </ul>
       ) : null}
-      <div className='relative -top-1 text-right text-yellow-300'>
-        {p.link ? (
+      <div className='relative -top-1 text-right text-[#1f8a3b]'>
+        {p.live ? (
           <a
             className=' notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer'
             href={p.link}
@@ -300,7 +300,7 @@ function ProjectCard ({ project: p }: { project: Project }) {
             live ↗
           </a>
         ) : (
-          <span className='text-micro text-right opacity-70'>darft ↗</span>
+          <span className='text-micro text-right opacity-70'>draft ↗</span>
         )}
       </div>
       <a

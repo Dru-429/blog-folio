@@ -298,8 +298,8 @@
   animation: underline-draw 800ms cubic-bezier(0.16, 1, 0.3, 1) 1;
 }
 @keyframes underline-draw {
-  from { width: 0;    --dash: #C2ED7F; }
-  to   { width: 100%; --dash: #C2ED7F; }
+  from { width: 0;    --dash: #1f8a3b; }
+  to   { width: 100%; --dash: #1f8a3b; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dotted-underline:hover::after,
@@ -410,7 +410,8 @@
   font-family: var(--font-hand);
 }
 @utility leading-line { line-height: var(--line); }
-@utility sheet {
+.sheet {
+  margin-inline: auto;
   background-color: var(--paper);
   box-shadow: 0 8px 28px -12px var(--paper-shadow), 0 1px 4px var(--paper-shadow);
   transition: background-color 650ms ease, box-shadow 650ms ease;
