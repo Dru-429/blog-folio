@@ -18,6 +18,7 @@ import { MoreFromMe } from './more-from-me'
 import { projects, type Project } from '@/data/Project'
 import { useProjectHighlightArrows } from '@/components/project-highlight-arrows'
 import { Footer } from './footer'
+import { LoadRevealSection } from '@/components/site-load-reveal'
 import { socialProfiles } from '@/data/Social'
 import Star from './ui/Star'
 import Arrow from './ui/Arrow'
@@ -129,6 +130,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
       }`}
     >
       <ScrollBlur />
+      <LoadRevealSection index={0}>
       <article className='sheet relative w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome
           header={
@@ -227,10 +229,12 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
           </section>
         </div>
       </article>
+      </LoadRevealSection>
 
       <article className='sheet relative w-full max-w-3xl overflow-visible text-ink'>
         <SheetChrome />
         <div className='notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
+          <LoadRevealSection index={1}>
           <section
             className='notebook-section'
             aria-labelledby='github-activity-heading'
@@ -248,14 +252,23 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
               <GithubActivity />
             </div>
           </section>
+          </LoadRevealSection>
+          <LoadRevealSection index={2}>
           <MoreFromMe />
+          </LoadRevealSection>
+          <LoadRevealSection index={3}>
           <div className='notebook-section relative h-auto w-full3 lg:-left-30 lg:min-w-3xl'>
             <SpiderSense mono={mono} trackRef={area} />
           </div>
+          </LoadRevealSection>
+          <LoadRevealSection index={4}>
           {beforeFooter}
+          </LoadRevealSection>
+          <LoadRevealSection index={5}>
           <div className='notebook-section'>
             <Footer />
           </div>
+          </LoadRevealSection>
         </div>
       </article>
       {/* <SpiderCursor /> */}
@@ -293,7 +306,7 @@ function ProjectCard ({ project: p }: { project: Project }) {
       <div className='relative -top-1 text-right text-[#1f8a3b]'>
         {p.live ? (
           <a
-            className=' notebook-link text-micro text-right hover:scale-105 transition-all ease-in cursor-pointer'
+            className=' notebook-link text-micro font-semibold text-right hover:scale-105 transition-all ease-in cursor-pointer'
             href={p.link}
             target='_blank'
             rel='noreferrer'
