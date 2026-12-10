@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Portfolio } from "@/components/portfolio";
 import { Writing } from "@/components/writing";
-import { seo } from "@/lib/seo";
+import { absoluteUrl, seo } from "@/lib/seo";
 import { homeStructuredData } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -15,12 +15,14 @@ export const metadata: Metadata = {
     siteName: seo.siteName,
     locale: seo.locale,
     url: seo.url,
+    images: [{ url: absoluteUrl("/og-image.png"), width: 1280, height: 720, alt: "Dhruv Sahoo — Design Engineer portfolio preview" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: seo.title,
     description: seo.description,
     creator: `@${new URL(seo.socialProfiles.x).pathname.slice(1)}`,
+    images: [{ url: absoluteUrl("/twitter-card.png"), alt: "Dhruv Sahoo — Design Engineer portfolio preview" }],
   },
 };
 
