@@ -1,5 +1,5 @@
 'use client'
-/* eslint-disable @next/next/no-img-element */
+import Image from 'next/image'
 
 import {
   useEffect,
@@ -56,7 +56,9 @@ function PicBox ({
       <div className='picture-box relative h-full overflow-hidden rounded-lg border-2 border-dashed border-ink-dark/60 bg-paper p-2'>
         <Tapes />
         {src ? (
-          <img
+          <Image
+            fill
+            sizes='(min-width: 768px) 320px, (min-width: 640px) 45vw, 100vw'
             className='absolute inset-0 h-full w-full cursor-pointer rounded-xl object-cover p-1 transition-all'
             src={src}
             alt='Project-picture'
@@ -303,7 +305,7 @@ function ProjectCard ({ project: p }: { project: Project }) {
           ))}
         </ul>
       ) : null}
-      <div className='relative -top-1 text-right text-[#1f8a3b]'>
+      <div className='relative -top-1 text-right font-bold text-[#7aeb98]'>
         {p.live ? (
           <a
             className=' notebook-link text-micro font-semibold text-right hover:scale-105 transition-all ease-in cursor-pointer'

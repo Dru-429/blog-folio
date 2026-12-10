@@ -1,5 +1,5 @@
 'use client'
-/* eslint-disable @next/next/no-img-element */
+import Image from 'next/image'
 import {
   Fragment,
   useCallback,
@@ -557,8 +557,8 @@ export function SpiderSense ({
 
           <div ref={figRef} className='fig'>
             <div ref={headRef} className='head'>
-              <img className='ol' src={T.outline} alt='' />
-              <img src={T.head} alt='Spider-Man' />
+              <Image className='ol' src={T.outline} alt='' fill sizes='(min-width: 768px) 360px, 65vw' />
+              <Image src={T.head} alt='Spider-Man' fill sizes='(min-width: 768px) 360px, 65vw' />
               <svg
                 className='eyes'
                 viewBox={`0 0 ${T.W} ${T.H}`}
@@ -601,12 +601,15 @@ export function SpiderSense ({
 
             <div className='bolts'>
               {T.bolts.map((b, k) => (
-                <img
+                <Image
                   key={b.src}
                   ref={el => {
                     boltRefs.current[k] = el
                   }}
                   src={b.src}
+                  width={b.width}
+                  height={b.height}
+                  sizes='(min-width: 768px) 65px, 12vw'
                   alt=''
                   style={{
                     left: `${b.x * 100}%`,
@@ -662,4 +665,4 @@ export function SpiderSense ({
       </div>
     </section>
   )
-} 
+}

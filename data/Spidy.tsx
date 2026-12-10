@@ -64,6 +64,8 @@ export const T = {
   bolts: [
     {
       src: '/assets/spider-sense/sense-2.png',
+      width: 76,
+      height: 171,
       x: 0.46448598130841123,
       y: -0.005326876513317198,
       w: 0.07102803738317758,
@@ -72,6 +74,8 @@ export const T = {
     },
     {
       src: '/assets/spider-sense/sense-3.png',
+      width: 128,
+      height: 158,
       x: 0.644626168224299,
       y: 0.056658595641646485,
       w: 0.11962616822429907,
@@ -80,6 +84,8 @@ export const T = {
     },
     {
       src: '/assets/spider-sense/sense-4.png',
+      width: 126,
+      height: 125,
       x: 0.2366822429906542,
       y: 0.07869249394673124,
       w: 0.1177570093457944,
@@ -88,6 +94,8 @@ export const T = {
     },
     {
       src: '/assets/spider-sense/sense-5.png',
+      width: 155,
+      height: 78,
       x: 0.7254672897196262,
       y: 0.23462469733656174,
       w: 0.14485981308411214,
@@ -96,6 +104,8 @@ export const T = {
     },
     {
       src: '/assets/spider-sense/sense-6.png',
+      width: 142,
+      height: 77,
       x: 0.13574766355140186,
       y: 0.2532687651331719,
       w: 0.13271028037383178,
@@ -104,6 +114,8 @@ export const T = {
     },
     {
       src: '/assets/spider-sense/sense-7.png',
+      width: 145,
+      height: 98,
       x: 0.7827102803738317,
       y: 0.3581113801452785,
       w: 0.13551401869158877,
@@ -112,6 +124,8 @@ export const T = {
     },
     {
       src: '/assets/spider-sense/sense-8.png',
+      width: 133,
+      height: 120,
       x: 0.07570093457943924,
       y: 0.36561743341404357,
       w: 0.12429906542056075,

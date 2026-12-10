@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+import Image from 'next/image';
 
 import { projects } from "@/data/Project";
 import Arrow from "./ui/Arrow";
@@ -43,7 +43,7 @@ function ProjectRow({ project: p }: { project: (typeof projects)[number] }) {
     <div>
       <div className="more-from-me-row flex gap-4">
         <div className="more-from-me-logo-wrap relative top-1.5">
-          <img className="more-from-me-logo" src={p.logo} alt="" width={52} height={52} loading="lazy" />
+          <Image className="more-from-me-logo" src={p.logo} alt="" width={52} height={52} loading="lazy" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline ">
