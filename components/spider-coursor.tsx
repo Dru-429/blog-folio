@@ -69,7 +69,7 @@ export function SpiderCursor() {
       const h = hold; hold = null; if (!h) return;
       const now = performance.now(), I = inten(h, now), n = 8 + Math.round(I * 6);
       if (webs.length >= 12) webs.shift();
-      webs.push({ x: h.x, y: h.y, t: now, r: Math.random() * Math.PI, R: 32 + I * 93 + Math.random() * 10, n, g: 2 + Math.floor(I * 5), lw: 1.1 + I * 1.6, life: 5000 + I * 7000, s: Array.from({ length: n }, () => 0.9 + Math.random() * 0.2) });
+      webs.push({ x: h.x, y: h.y, t: now, r: Math.random() * Math.PI, R: 32 + I * 93 + Math.random() * 10, n, g: 2 + Math.floor(I * 5), lw: 1.1 + I * 1.6, life: 1000 + I * 3000, s: Array.from({ length: n }, () => 0.9 + Math.random() * 0.2) });
       mouse = { x: e.clientX, y: e.clientY }; clearTimeout(idle);
       if (e.pointerType === "touch") fire(); else idle = window.setTimeout(fire, 120);
     };
@@ -87,10 +87,20 @@ export function SpiderCursor() {
     };
     const drawWebs = (now: number) => {
       drawCharge(now);
+      const FADE = 1500; // fade/fall duration (ms)
       for (let i = webs.length - 1; i >= 0; i--) {
         const w = webs[i]!, age = now - w.t;
-        if (age > w.life + 1500) { webs.splice(i, 1); continue; }
-        const p = Math.min(1, age / 700), al = age > w.life ? 1 - (age - w.life) / 1500 : 1, sp = Math.min(1, p / 0.4);
+        if (age > w.life + FADE) { webs.splice(i, 1); continue; }
+        const p = Math.min(1, age / 700), sp = Math.min(1, p / 0.4);
+
+        // 0 while the web is alive, 0 -> 1 while it's dying
+        const f = age > w.life ? (age - w.life) / FADE : 0;
+        const al = 1 - f * f;                       // stays visible a bit longer, then drops off
+        const fall = f * f * 160;                   // gravity: slow start, accelerates downward
+        const tilt = f * f * 0.22 * (w.s[0]! > 1 ? 1 : -1); // slight tumble, direction fixed per web
+        const sway = Math.sin(f * Math.PI * 2) * 6 * f;     // tiny side drift
+        const sc = 1 - f * 0.08;                    // shrinks a touch as it falls
+
         const P = (k: number, r: number) => { const a = w.r + (k * 2 * Math.PI) / w.n, l = w.s[k % w.n]! * w.R * r; return { x: w.x + Math.cos(a) * l, y: w.y + Math.sin(a) * l }; };
         const L = new Path2D();
         for (let k = 0; k < w.n; k++) { const a = P(k, sp); L.moveTo(w.x, w.y); L.lineTo(a.x, a.y); }
@@ -102,11 +112,12 @@ export function SpiderCursor() {
           }
         }
         c.save(); c.globalAlpha = al; c.lineCap = "round";
+        // move + rotate + shrink around the web's centre
+        c.translate(w.x + sway, w.y + fall); c.rotate(tilt); c.scale(sc, sc-0.5); c.translate(-w.x, -w.y);
         c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = w.lw + 1.6; c.stroke(L);
         c.strokeStyle = "#e9eaf0"; c.lineWidth = w.lw; c.setLineDash([4, 1.5]); c.stroke(L); c.restore();
       }
     };
-
     const a0 = Math.atan2(S.shoot.hy, S.shoot.hx);
     const put = (k: Key, x: number, y: number, sx: number, sy: number, r = 0) => {
       const img = im[k];

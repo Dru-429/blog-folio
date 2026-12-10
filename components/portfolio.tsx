@@ -273,7 +273,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
           </LoadRevealSection>
         </div>
       </article>
-      {/* <SpiderCursor /> */}
+      <SpiderCursor />
     </main>
   )
 }
