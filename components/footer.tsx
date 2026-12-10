@@ -1,4 +1,5 @@
 import telephone from '@/public/spidy-telephone.png'
+import logo from '@/public/fav/android-chrome-512x512.png'
 import Image from 'next/image'
 import { contactEmail, socialProfiles } from '@/data/Social'
 
@@ -41,6 +42,7 @@ export function Footer () {
         </div>
         <div className="min-w-0 w-full">
           <h2 className='w-full text-2xl font-normal leading-line text-ink-dark [.is-mono_&]:text-xl max-sm:text-[1.375rem]'>
+            {/* <Image src= {logo} alt="favicon" width={30} height={20} className='inline-block relative bottom-[2px] mr-1' /> */}
             Dhruv Sahoo
           </h2>
           <ul className='w-full list-none'>
