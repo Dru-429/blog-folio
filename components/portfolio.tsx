@@ -305,7 +305,7 @@ function ProjectCard ({ project: p }: { project: Project }) {
           ))}
         </ul>
       ) : null}
-      <div className='relative -top-1 text-right font-bold text-[#7aeb98]'>
+      <div className='relative -top-1 text-right font-bold text-[var(--highlight)]'>
         {p.live ? (
           <a
             className=' notebook-link text-micro font-semibold text-right hover:scale-105 transition-all ease-in cursor-pointer'

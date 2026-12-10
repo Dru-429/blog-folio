@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Moon, Sun } from "lucide-react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { clampTime } from "@/lib/temple-time";
-import { TH_BG, TH_FG, TH_INK, TICK, lerp, pal, sm } from "@/lib/fall-palette";
+import { TH_BG, TH_FG, TH_INK, TH_HL, TICK, lerp, pal, sm } from "@/lib/fall-palette";
 import Moonfig from "./ui/moon";
 
 const D = { W: 960, H: 448 };
@@ -238,6 +238,7 @@ export function FallScene() {
       R.setProperty("--paper", t < 0.36 ? `color-mix(in srgb, ${bg} 60%, #fff)` : `color-mix(in srgb, ${bg} 93%, ${fg})`);
       R.setProperty("--ink-dark", fg);
       R.setProperty("--ink", pal(t, TH_INK));
+      R.setProperty("--highlight", pal(t, TH_HL));
       R.setProperty("--rule", `color-mix(in srgb, ${fg} 22%, transparent)`);
       R.setProperty("--paper-shadow", `rgb(0 0 0 / ${0.12 + n * 0.3})`);
       // the board: palettes, sun / moon, windows, stars, parallax (nearer layers slide further)
@@ -262,7 +263,7 @@ export function FallScene() {
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf); el?.removeEventListener("wheel", onWheel);
-      for (const k of ["--desk", "--paper", "--ink-dark", "--ink", "--rule", "--paper-shadow"]) R.removeProperty(k);
+      for (const k of ["--desk", "--paper", "--ink-dark", "--ink", "--highlight", "--rule", "--paper-shadow"]) R.removeProperty(k);
     };
   }, []);
 

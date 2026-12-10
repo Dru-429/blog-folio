@@ -41,13 +41,5 @@ export const TH_INK: Stops = [
 ];
 
 export const TH_HL: Stops = [
-  [0.0, "#1f8a3b"],    // deep green on the light paper
-  [0.12, "#1f8a3b"],
-  [.25, "#1a7a34"],    // slightly deeper on the peach dawn bg
-  [.355, "#0e4d1f"],   // darkest, just before the flip (mirrors TH_INK)
-  [.365, "#C3ED80"],   // flip to the bright highlighter on dark backgrounds
-  [.55, "#C3ED80"],
-  [.72, "#C3ED80"],
-  [.82, "#C3ED80"],
-  [1, "#C3ED80"],
+  [0.0, "#1f8a3b"], [0.12, "#1f8a3b"], [.25, "#1a7a34"], [.355, "#0e4d1f"], [.365, "#C3ED80"], [.55, "#C3ED80"], [.72, "#C3ED80"], [.82, "#C3ED80"], [1, "#C3ED80"],
 ];

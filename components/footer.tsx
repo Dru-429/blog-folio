@@ -54,7 +54,7 @@ export function Footer () {
                     : {})}
                 >
                   <span className='text-ink/70'>{c.label}</span>
-                  <span className='wrap-anywhere text-ink group-hover:text-[#1f8a3b] group-focus-visible:text-ink-dark'>
+                  <span className='wrap-anywhere text-ink group-hover:text-[var(--highlight)] group-focus-visible:text-ink-dark'>
                     {c.value}
                   </span>
                 </a>

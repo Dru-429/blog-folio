@@ -161,6 +161,7 @@
   --margin-rule: oklch(0.35 0.01 260 / 0.7);
   --ink: oklch(0.32 0.14 265);
   --ink-dark: oklch(0.22 0.03 40);
+  --highlight: var(--ink);
   --tape: oklch(0.92 0.05 90 / 0.75);
   --star: oklch(0.82 0.17 88);
   --star-outline: oklch(0.65 0.15 85);
@@ -298,8 +299,8 @@
   animation: underline-draw 800ms cubic-bezier(0.16, 1, 0.3, 1) 1;
 }
 @keyframes underline-draw {
-  from { width: 0;    --dash: #1f8a3b; }
-  to   { width: 100%; --dash: #1f8a3b; }
+  from { width: 0;    --dash: var(--highlight); }
+  to   { width: 100%; --dash: var(--highlight); }
 }
 @media (prefers-reduced-motion: reduce) {
   .dotted-underline:hover::after,
