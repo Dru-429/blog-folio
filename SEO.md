@@ -2,30 +2,30 @@
 
 ## Site configuration
 
-Set `NEXT_PUBLIC_SITE_URL` to the confirmed, HTTPS production origin, for example the site's actual deployed domain. Use the origin only, without a path, query or fragment. This repository does not identify the current site's production domain; the older `dhruvsahoo.vercel.app` URL is listed as a separate portfolio project and is not used as this site's canonical URL.
+The verified production host is `https://www.dhruvx.studio/`. `https://dhruvx.studio/` is an apex alias that already redirects with HTTP 308; `https://dhruv10x.vercel.app/` is a secondary production host. The homepage on each alias has a host-specific permanent redirect to the www URL in `next.config.ts`. Canonical metadata, Open Graph URL, JSON-LD IDs, sitemap entry, and robots sitemap reference all use the www URL. The older `dhruvsahoo.vercel.app` URL remains a separate portfolio project.
 
-Without a valid `NEXT_PUBLIC_SITE_URL`, the page renders with `noindex`, the sitemap is empty, and canonical and absolute JSON-LD entity IDs are omitted. Set the variable in the deployment environment and rebuild before requesting indexing. This also prevents preview deployments without the variable from competing with the production URL. Do not set the variable on preview deployments.
+The canonical origin is defined in `lib/seo.ts`. No `NEXT_PUBLIC_SITE_URL` variable is needed. Do not add the alias URLs to `sameAs`, `hreflang`, or the sitemap: those fields describe different concepts or would create duplicate indexable URLs.
 
 Optional server-side verification variables: `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION`. Add tokens supplied by the respective webmaster tools, then rebuild. No tokens are committed.
 
 ## Implemented
 
 - Next.js Metadata API supplies the name-led title, description, author, creator, publisher, robots rules, profile Open Graph tags, and a summary X card. Existing favicons and font setup remain in place. No dedicated social preview image exists.
-- The homepage is the only public content route. It receives a self canonical when the production URL is set. Project and writing sections do not get fabricated routes or article markup; all writing items link to external X posts.
+- The homepage is the only public content route. It receives a self canonical on the verified www host. Project and writing sections do not get fabricated routes or article markup; all writing items link to external X posts.
 - A single JSON-LD graph connects `Person`, `WebSite`, `ProfilePage`, and the project `ItemList`. Project entries are derived from `data/Project.tsx`, and `sameAs` comes from `data/Social.ts`. Ambiguous duplicate project destinations are left out of the affected project schema entries.
-- `app/sitemap.ts` lists only the homepage. `app/robots.ts` allows public crawling, disallows the API path, and points to the sitemap when a canonical origin is set. No speculative modification dates are emitted.
+- `app/sitemap.ts` lists only the www homepage. `app/robots.ts` allows public crawling, disallows the API path, and points to the www sitemap. No speculative modification dates are emitted.
 - Project titles have heading semantics and social links share one data source.
 
 ## Source data to review
 
 - `Terminal Readme` repeats the live and GitHub destinations of `GitHub Wrapped` in `data/Project.tsx`. Confirm the correct URLs and update that source; the project card currently inherits those destinations.
 - `Wall em` uses its GitHub repository for both live and source links. Confirm whether a separate live URL exists.
-- No current-site production URL, Google/Bing verification tokens, dedicated social preview image, or hosted articles are present in the repository.
+- Google/Bing verification tokens, a dedicated social preview image, and hosted articles are not present in the repository.
 - The existing animation components trigger three lint errors (`fall-scene.tsx` and `spider-sense.tsx`); these are unrelated to the SEO changes. The default Turbopack build also failed in this environment while processing the stylesheet, although the webpack production build completed.
 
 ## Deployment checklist
 
-1. Set `NEXT_PUBLIC_SITE_URL` to the verified final HTTPS domain, rebuild, and check the homepage canonical, Open Graph URL, JSON-LD IDs, `/sitemap.xml`, and `/robots.txt` on that domain.
-2. Configure the hosting platform's HTTP-to-HTTPS and preferred-host redirects after deciding the production host. Check that preview deployments do not set the canonical origin.
+1. Deploy and check the homepage canonical, Open Graph URL, JSON-LD IDs, `/sitemap.xml`, and `/robots.txt` on `www.dhruvx.studio`.
+2. Verify that apex and `dhruv10x.vercel.app` homepage requests return HTTP 308 to the www URL without a loop. Check the hosting platform's HTTP-to-HTTPS redirect. Preview deployment URLs should not be submitted for indexing.
 3. Add search verification tokens if desired, verify the site in Google Search Console and Bing Webmaster Tools, submit `/sitemap.xml`, and inspect the homepage URL in both tools.
 4. Correct the ambiguous project destinations in the project data and redeploy. Optionally add a purpose-made social preview image in a separate asset task.

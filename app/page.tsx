@@ -7,14 +7,14 @@ import { homeStructuredData } from "@/lib/structured-data";
 export const metadata: Metadata = {
   title: { absolute: seo.title },
   description: seo.description,
-  ...(seo.url ? { alternates: { canonical: seo.url } } : {}),
+  alternates: { canonical: seo.url },
   openGraph: {
     title: seo.title,
     description: seo.description,
     type: "profile",
     siteName: seo.siteName,
     locale: seo.locale,
-    ...(seo.url ? { url: seo.url } : {}),
+    url: seo.url,
   },
   twitter: {
     card: "summary",

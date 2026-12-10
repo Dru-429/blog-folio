@@ -3,8 +3,6 @@ import { absoluteUrl, seo } from "@/lib/seo";
 
 export function homeStructuredData() {
   const home = absoluteUrl();
-  if (!home) return undefined;
-
   const personId = `${home}#person`;
   const websiteId = `${home}#website`;
   const pageId = `${home}#webpage`;

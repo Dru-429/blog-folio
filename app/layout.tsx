@@ -16,14 +16,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  ...(seo.url ? { metadataBase: new URL(seo.url) } : {}),
+  metadataBase: new URL(seo.url),
   title: { default: seo.title, template: seo.titleTemplate },
   description: seo.description,
   applicationName: seo.siteName,
-  authors: [{ name: seo.fullName, ...(seo.url ? { url: seo.url } : {}) }],
+  authors: [{ name: seo.fullName, url: seo.url }],
   creator: seo.fullName,
   publisher: seo.fullName,
-  robots: { index: Boolean(seo.url), follow: Boolean(seo.url), googleBot: { index: Boolean(seo.url), follow: Boolean(seo.url) } },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
   ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
     ? { verification: {
         ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
