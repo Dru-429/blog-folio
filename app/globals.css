@@ -170,7 +170,7 @@
   --baseline-offset: 0.55rem;   
   --header-height: calc(var(--line) * 3);
   --paper-margin: 6.5rem;
-  --font-hand: "Kalam", cursive;
+  --font-hand: "Kalam", monospace;
   --font-mono: "JetBrains Mono", monospace;
 
   /* Notebook typography scale — sizes/weights/tracking stay; leading = paper line. */
