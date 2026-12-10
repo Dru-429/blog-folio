@@ -125,10 +125,51 @@ export function SpiderCursor() {
       if (!img.complete || img.naturalWidth === 0) return;
       c.save(); c.translate(x, y); c.scale(sx * K, sy * K); c.rotate(r); c.drawImage(img, -s.w / 2, -s.h / 2); c.restore();
     };
-    const web = (a: Pt, b: Pt) => {
-      c.save(); c.lineCap = "round"; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y);
-      c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 3.5; c.stroke(); c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke(); c.restore();
-    };
+    // frayed-tip fibres: generated once so the tip doesn't flicker between frames
+      const FIB = Array.from({ length: 10 }, (_, i) => ({
+        a: ((i + 0.5) / 10 - 0.5) * 1.7 + (Math.random() - 0.5) * 0.3, // splay angle off the strand
+        l: 5 + Math.random() * 9,                                      // fibre length
+        o: Math.random() * 11,                                         // start offset back from the tip
+      }));
+
+      const web = (a: Pt, b: Pt) => {
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d < 1) return;
+        const ux = dx / d, uy = dy / d, nx = -uy, ny = ux; // direction + normal
+        const cl = Math.min(13, d);                         // length of the thickened clump
+
+        // loose fibres + tiny cross-wraps, built as one path
+        const tip = new Path2D();
+        for (const f of FIB) {
+          const sx = b.x - ux * f.o, sy = b.y - uy * f.o;
+          const ca = Math.cos(f.a), sa = Math.sin(f.a);
+          tip.moveTo(sx, sy);
+          tip.lineTo(sx + (ux * ca - uy * sa) * f.l, sy + (ux * sa + uy * ca) * f.l);
+        }
+        for (let t = 2; t < cl; t += 2.6) {
+          const px = b.x - ux * t, py = b.y - uy * t;
+          tip.moveTo(px - nx * 2.6, py - ny * 2.6);
+          tip.lineTo(px + nx * 2.6, py + ny * 2.6);
+        }
+
+        c.save(); c.lineCap = "round";
+
+        // main strand
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y);
+        c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 3.5; c.stroke();
+        c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke();
+
+        // thicker, slightly greyer clump near the tip so the wraps stand out
+        c.beginPath(); c.moveTo(b.x - ux * cl, b.y - uy * cl); c.lineTo(b.x, b.y);
+        c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 5; c.stroke();
+        c.strokeStyle = "#cfd4e6"; c.lineWidth = 3; c.stroke();
+
+        // fibres + wraps
+        c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 2; c.stroke(tip);
+        c.strokeStyle = "#fff"; c.lineWidth = 0.9; c.stroke(tip);
+
+        c.restore();
+      };
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame); c.clearRect(0, 0, W, H); drawWebs(now);
       if (st === "stand") { put("stand", pos.x, pos.y, flip, 1 + Math.sin(now / 520) * 0.02); return; }
