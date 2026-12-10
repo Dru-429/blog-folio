@@ -20,19 +20,22 @@ export const BOT: Stops = [[0, "#aee0fa"], [.28, "#ffc98c"], [.5, "#ff7c6a"], [.
 export const SUNC: Stops = [[0, "#ffe27a"], [.3, "#ffc24d"], [.55, "#ff6a30"], [1, "#ff6a30"]];
 // whole-page theme (paper/desk/ink), driven by the same 0..1 value as the sky
 export const TH_BG: Stops = [
-  [0, "#f1f3fb"], [.25, "#ffcf9e"], [.36, "#926797"], [.55, "#3f2a66"],
+  [0.0, "#f2f1ec"],   // warm off-white desk behind the notebook
+  [0.12, "#f1f3fb"], [.25, "#ffcf9e"], [.36, "#926797"], [.55, "#3f2a66"],
   [.72, "#142447"], [.82, "#0a1a30"],
-  [1, "#121212"],   // neutral near-black, as in the UI pic
-];          
+  [1, "#121212"],     // neutral near-black
+];
 
 export const TH_FG: Stops = [
-  [0, "#14204a"], [.25, "#3b2014"], [.355, "#3b2014"], [.365, "#fff4ea"],
+  [0.0, "#2a1a14"],   // dark brown-black headings (Dhruv Sahoo, Projects)
+  [0.12, "#14204a"], [.25, "#3b2014"], [.355, "#3b2014"], [.365, "#fff4ea"],
   [.72, "#e0e8ff"], [.82, "#cfe3f4"],
-  [1, "#e1e5ff"],   // soft white text
+  [1, "#e1e5ff"],     // soft white text
 ];
 
 export const TH_INK: Stops = [
-  [0, "#092676"], [.25, "#a8350f"], [.355, "#611f09"], [.365, "#ffc1a3"],
+  [0.0, "#2b3a8f"],   // indigo handwritten body text
+  [0.12, "#092676"], [.25, "#a8350f"], [.355, "#611f09"], [.365, "#ffc1a3"],
   [.72, "#ffd84a"], [.82, "#bfe0ff"],
-  [1, "#f5f5f5"],   // periwinkle accent (the "See my designs" outline)
+  [1, "#f5f5f5"],
 ];
