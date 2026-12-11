@@ -6,6 +6,7 @@ import * as SliderPrimitive from "@radix-ui/react-slider";
 import { clampTime } from "@/lib/temple-time";
 import { TH_BG, TH_FG, TH_INK, TH_HL, TICK, lerp, pal, sm } from "@/lib/fall-palette";
 import Moonfig from "./ui/moon";
+import "./fall-scene.css";
 
 const D = { W: 960, H: 448 };
 const track = `linear-gradient(to right, ${TICK.map(([p, c]) => `${c} ${p * 100}%`).join(",")})`;
@@ -18,11 +19,11 @@ const SKB: Stops = [[0, "#a6c3fb"], [0.3, "#ffc79a"], [0.5, "#ff8f78"], [0.72, "
 const C1: Stops = [[0, "#ffffff"], [0.3, "#ffe6d4"], [0.5, "#ffc2b0"], [0.72, "#8fb2cc"], [1, "#86b0ca"]]; // cloud, outer paper
 const C2: Stops = [[0, "#e2ecff"], [0.3, "#f9c9b4"], [0.5, "#e993a0"], [0.72, "#5c8fb0"], [1, "#4f86a8"]]; // cloud, middle
 const C3: Stops = [[0, "#c8d9fb"], [0.3, "#ecaa9c"], [0.5, "#b7708f"], [0.72, "#3f6c92"], [1, "#33668a"]]; // cloud, inner
-const CF: Stops = [[0, "#8aa4da"], [0.3, "#a98fb4"], [0.5, "#8a5a86"], [0.72, "#27456a"], [1, "#1a3556"]]; // far skyline
-const CM: Stops = [[0, "#566fa8"], [0.3, "#7a5f92"], [0.5, "#5a3a72"], [0.72, "#16294a"], [1, "#0e1c38"]]; // mid skyline
-const CN: Stops = [[0, "#303f78"], [0.3, "#4a3a68"], [0.5, "#33224f"], [0.72, "#0c1730"], [1, "#060d1f"]]; // near skyline
+const CF: Stops = [[0, "#A9BCDD"], [0.3, "#a98fb4"], [0.5, "#8a5a86"], [0.72, "#27456a"], [1, "#1a3556"]]; // far skyline
+const CM: Stops = [[0, "#6C84B8"], [0.3, "#7a5f92"], [0.5, "#5a3a72"], [0.72, "#16294a"], [1, "#0e1c38"]]; // mid skyline
+const CN: Stops = [[0, "#2F4274"], [0.3, "#4a3a68"], [0.5, "#33224f"], [0.72, "#0c1730"], [1, "#060d1f"]]; // near skyline
 const CW: Stops = [[0, "#aebfe9"], [0.35, "#ffd9a0"], [0.55, "#ffd27a"], [1, "#ffe08a"]]; // windows
-const SUNC: Stops = [[0, "#ffd84a"], [0.35, "#ffb23c"], [0.55, "#ff7a38"], [1, "#ff7a38"]]; // sun disc
+const SUNC: Stops = [[0, "#FFC94A"], [0.35, "#ffb23c"], [0.55, "#ff7a38"], [1, "#ff7a38"]]; // sun disc
 
 /* ── clouds: scalloped, three stacked paper tones (deterministic, so SSR and client agree) ── */
 type Cloud = { cx: number; base: number; w: number; h: number; xs: number[]; rs: number[] };
@@ -45,14 +46,16 @@ const TONES: [string, number, number][] = [["fall-c1", 1, 0], ["fall-c2", 0.8, 0
 function Clouds({ shapes }: { shapes: Cloud[] }) {
   return (
     <svg viewBox="0 0 1200 448" preserveAspectRatio="none" aria-hidden="true">
-      {shapes.map((c, k) =>
-        TONES.map(([cls, s, dy]) => (
-          <g key={`${k}-${cls}`} className={cls}>
-            {c.xs.map((x, i) => <circle key={i} cx={x} cy={c.base - c.rs[i] * 0.65 + c.rs[i] * dy} r={c.rs[i] * s} />)}
-            <ellipse cx={c.cx} cy={c.base - c.h * 0.1 + c.h * dy * 0.4} rx={c.w * 0.5 * (s < 1 ? s + 0.1 : 1)} ry={c.h * 0.22 * s + 4} />
-          </g>
-        )),
-      )}
+      {shapes.map((c, k) => (
+        <g key={k} className="fall-cloud-shape" style={{ transformOrigin: `${c.cx}px ${c.base}px` }}>
+          {TONES.map(([cls, s, dy]) => (
+            <g key={cls} className={cls}>
+              {c.xs.map((x, i) => <circle key={i} cx={x} cy={c.base - c.rs[i] * 0.65 + c.rs[i] * dy} r={c.rs[i] * s} />)}
+              <ellipse cx={c.cx} cy={c.base - c.h * 0.1 + c.h * dy * 0.4} rx={c.w * 0.5 * (s < 1 ? s + 0.1 : 1)} ry={c.h * 0.22 * s + 4} />
+            </g>
+          ))}
+        </g>
+      ))}
     </svg>
   );
 }
@@ -243,11 +246,19 @@ export function FallScene() {
       R.setProperty("--paper-shadow", `rgb(0 0 0 / ${0.12 + n * 0.3})`);
       // the board: palettes, sun / moon, windows, stars, parallax (nearer layers slide further)
       const st = root.style;
+      // Day-only treatments fade away by sunset, preserving the original night scene.
+      const day = 1 - sm(0.25, 0.3, t);
+      st.setProperty("--day-o", String(day));
+      st.setProperty("--cloud-scale", String(lerp(1, 0.85, day)));
+      st.setProperty("--far-cloud-o", String(lerp(1, 0.8, day)));
+      if (day > 0) st.setProperty("--sun-shadow", `0 0 4cqw 1.5cqw rgb(255 201 74 / ${0.4 * day}), 0 0 7cqw 3cqw rgb(255 180 70 / .25)`);
+      else st.removeProperty("--sun-shadow");
       st.setProperty("--st", pal(t, SKT)); st.setProperty("--sb", pal(t, SKB));
       st.setProperty("--c1", pal(t, C1)); st.setProperty("--c2", pal(t, C2)); st.setProperty("--c3", pal(t, C3));
       st.setProperty("--cF", pal(t, CF)); st.setProperty("--cM", pal(t, CM)); st.setProperty("--cN", pal(t, CN));
       st.setProperty("--cW", pal(t, CW)); st.setProperty("--sc", pal(t, SUNC));
-      st.setProperty("--wo", String(0.3 + 0.7 * sm(0.3, 0.7, t)));
+      // The night window mask also contains the comet; use separate glints in daylight.
+      st.setProperty("--wo", String((1 - day) * (0.3 + 0.7 * sm(0.3, 0.7, t))));
       st.setProperty("--stars-o", String(sm(0.6, 0.9, t)));
       // the sun slides down behind the skyline, the moon climbs up from behind it
       st.setProperty("--sun-x", lerp(16, 56, sm(0, 0.62, t)) + "%"); st.setProperty("--sun-y", lerp(20, 102, sm(0.05, 0.64, t)) + "%");
@@ -283,7 +294,7 @@ export function FallScene() {
           </div>
           <div className="fall-ly fall-cloud f">{farClouds}</div>
           <div className="fall-ly fall-city far"><i className="b" /></div>
-          <div className="fall-ly fall-city mid"><i className="b" /><i className="w" /></div>
+          <div className="fall-ly fall-city mid"><i className="b" /><i className="w" /><i className="g" /></div>
           <canvas ref={fig} className="fall-ly fall-fig" />
           <div className="fall-ly fall-city near"><i className="b" /></div>
           <div className="fall-ly fall-paper" />

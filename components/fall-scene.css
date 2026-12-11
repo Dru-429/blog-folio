@@ -1,0 +1,30 @@
+.fall-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #3E8EDE 0%, #9CCBF2 55%, #FFE3C2 100%);
+  opacity: var(--day-o, 1);
+}
+
+.fall-scene .fall-sun {
+  box-shadow: var(--sun-shadow, 0 0 0 1.1cqw rgb(255 216 74 / .3), 0 0 0 2.8cqw rgb(255 216 74 / .14), 0 0 7cqw 3cqw rgb(255 180 70 / .25));
+}
+
+.fall-cloud.f { opacity: var(--far-cloud-o, .8); }
+.fall-cloud-shape { transform: scale(var(--cloud-scale, .85)); }
+
+/* Sparse paper glints, clipped to buildings rather than the night mask's comet. */
+.fall-city .g {
+  opacity: var(--day-o, 1);
+  -webkit-mask-image: url("/assets/city-bld.png"); mask-image: url("/assets/city-bld.png");
+  background:
+    linear-gradient(#FFF1CF, #FFF1CF) 8% 78% / .35cqw .8cqw,
+    linear-gradient(#FFF1CF, #FFF1CF) 13% 57% / .3cqw .6cqw,
+    linear-gradient(#FFF1CF, #FFF1CF) 24% 84% / .4cqw .65cqw,
+    linear-gradient(#FFF1CF, #FFF1CF) 30% 68% / .3cqw .8cqw,
+    linear-gradient(#FFF1CF, #FFF1CF) 49% 88% / .35cqw .7cqw,
+    linear-gradient(#FFF1CF, #FFF1CF) 58% 76% / .3cqw .65cqw,
+    linear-gradient(#FFF1CF, #FFF1CF) 68% 61% / .35cqw .8cqw,
+    linear-gradient(#FFF1CF, #FFF1CF) 77% 85% / .4cqw .65cqw;
+  background-repeat: no-repeat;
+}
