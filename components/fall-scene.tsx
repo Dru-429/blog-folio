@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Moon, Sun } from "lucide-react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { clampTime } from "@/lib/temple-time";
-import { themeCursor } from "@/lib/cursor";
-import { TH_BG, TH_FG, TH_INK, TH_HL, TICK, lerp, pal, sm } from "@/lib/fall-palette";
+import { useSitePreferences } from "@/components/site-preferences";
+import { TICK, lerp, pal, sm } from "@/lib/fall-palette";
 import Moonfig from "./ui/moon";
 import "./fall-scene.css";
 
@@ -41,7 +41,6 @@ function cloudShapes(specs: [number, number, number, number][], seed: number): C
   });
 }
 const FAR_CLOUDS = cloudShapes([[120, 170, 260, 90], [430, 120, 220, 70], [760, 190, 300, 100], [1060, 135, 240, 80]], 11);
-const NEAR_CLOUDS = cloudShapes([[260, 255, 360, 120], [900, 232, 400, 130]], 29);
 /** [class, scale, drop] — outer tone, then two smaller tones nudged downwards */
 const TONES: [string, number, number][] = [["fall-c1", 1, 0], ["fall-c2", 0.8, 0.16], ["fall-c3", 0.56, 0.34]];
 function Clouds({ shapes }: { shapes: Cloud[] }) {
@@ -200,15 +199,14 @@ function makeRig(Q: number) {
 /** Cardboard storytelling board: layered paper cut-outs. The slider drives the sky, sun and moon, clouds,
  *  skyline layers, the swinging figure and the whole page theme. */
 export function FallScene() {
-  const [time, setTime] = useState(0);
-  const target = useRef(0);
+  const { time, setTime } = useSitePreferences();
+  const target = useRef(time);
   const controls = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const fig = useRef<HTMLCanvasElement>(null);
   const [stars, setStars] = useState<Star[]>([]);
   const timeLabel = (t: number) => (t < 25 ? "Day" : t < 55 ? "Sunset" : "Night");
   const farClouds = useMemo(() => <Clouds shapes={FAR_CLOUDS} />, []);
-  const nearClouds = useMemo(() => <Clouds shapes={NEAR_CLOUDS} />, []);
   const SPIDER_PATH =
   "M78 56L67 65L64 72L63 79L68 89L44 104L43 144L44 152L83 175L87 175L127 151L127 103L103 89L107 79L107 72L104 65L93 56Z " +
   "M131 17L122 24L122 52L111 59L111 88L140 105L141 162L150 169L150 99L121 82L121 64L132 58Z " +
@@ -219,7 +217,7 @@ export function FallScene() {
   useEffect(() => { target.current = time; }, [time]);
 
   useEffect(() => {
-    setStars(Array.from({ length: 70 }, () => ({ l: Math.random() * 100, t: Math.random() * 62, z: Math.random() * 1.8 + 1, d: Math.random() * 3, o: 0.5 + Math.random() * 0.5 })));
+    const starsFrame = requestAnimationFrame(() => setStars(Array.from({ length: 70 }, () => ({ l: Math.random() * 100, t: Math.random() * 62, z: Math.random() * 1.8 + 1, d: Math.random() * 3, o: 0.5 + Math.random() * 0.5 }))));
 
     const el = controls.current;
     const onWheel = (e: WheelEvent) => { e.preventDefault(); setTime((c) => clampTime(c + (e.deltaY + e.deltaX) * 0.08)); };
@@ -229,30 +227,13 @@ export function FallScene() {
     const canvas = fig.current!, ctx = canvas.getContext("2d")!;
     canvas.width = D.W * Q; canvas.height = D.H * Q;
     const rig = makeRig(Q);
-    const R = document.documentElement.style, root = scene.current!;
-    let cur = 0, raf = 0;
+    const root = scene.current!;
+    let cur = target.current / 100, raf = 0;
     let pc = 0;
-    let cursorPalette = "";
     const loop = (ts: number) => {
       const goal = target.current / 100;
       cur += (goal - cur) * 0.14; if (Math.abs(goal - cur) < 0.0005) cur = goal;
-      const t = cur, s = ts / 1000, n = sm(0.15, 0.75, t);
-      // page theme
-      const bg = pal(t, TH_BG), fg = pal(t, TH_FG);
-      // Only regenerate the native cursor when its theme colors change.
-      const outline = t < 0.36 ? "oklch(1 0 0)" : "oklch(0.18 0 0)";
-      const nextCursorPalette = `${fg}/${outline}`;
-      if (nextCursorPalette !== cursorPalette) {
-        R.setProperty("--site-cursor", themeCursor(fg, outline));
-        cursorPalette = nextCursorPalette;
-      }
-      R.setProperty("--desk", bg);
-      R.setProperty("--paper", t < 0.36 ? `color-mix(in srgb, ${bg} 60%, #fff)` : `color-mix(in srgb, ${bg} 93%, ${fg})`);
-      R.setProperty("--ink-dark", fg);
-      R.setProperty("--ink", pal(t, TH_INK));
-      R.setProperty("--highlight", pal(t, TH_HL));
-      R.setProperty("--rule", `color-mix(in srgb, ${fg} 22%, transparent)`);
-      R.setProperty("--paper-shadow", `rgb(0 0 0 / ${0.12 + n * 0.3})`);
+      const t = cur, s = ts / 1000;
       // the board: palettes, sun / moon, windows, stars, parallax (nearer layers slide further)
       const st = root.style;
       // Day-only treatments fade away by sunset, preserving the original night scene.
@@ -282,10 +263,9 @@ export function FallScene() {
     };
     raf = requestAnimationFrame(loop);
     return () => {
-      cancelAnimationFrame(raf); el?.removeEventListener("wheel", onWheel);
-      for (const k of ["--desk", "--paper", "--ink-dark", "--ink", "--highlight", "--rule", "--paper-shadow", "--site-cursor"]) R.removeProperty(k);
+      cancelAnimationFrame(raf); cancelAnimationFrame(starsFrame); el?.removeEventListener("wheel", onWheel);
     };
-  }, []);
+  }, [setTime]);
 
   return (
     <figure className="temple-figure" style={{ "--temple-track": track } as CSSProperties}>

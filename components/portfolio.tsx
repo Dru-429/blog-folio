@@ -2,14 +2,12 @@
 import Image from 'next/image'
 
 import {
-  useEffect,
   useRef,
-  useState,
   type ReactNode,
   type RefObject
 } from 'react'
-import { realtimeDate } from '@/lib/date'
-import { ALargeSmall, PencilLine } from 'lucide-react'
+import { NotebookPage, SheetChrome } from '@/components/notebook'
+import { useSitePreferences } from '@/components/site-preferences'
 import { FallScene } from '@/components/fall-scene'
 import { GithubActivity } from '@/components/github-activity'
 import { SpiderCursor } from './spider-coursor'
@@ -75,88 +73,15 @@ function PicBox ({
   )
 }
 
-function ScrollBlur () {
-  return (
-    <div className='scroll-blur' aria-hidden='true'>
-      <span />
-      <span />
-      <span />
-      <span />
-    </div>
-  )
-}
-
-function SheetChrome ({ header }: { header?: ReactNode }) {
-  return (
-    <>
-      <div className='paper-rules' aria-hidden='true' />
-      <div className='paper-margin' aria-hidden='true' />
-      <div className='paper-holes pointer-events-none absolute left-5 top-0 flex h-full flex-col justify-around py-24'>
-        {[0, 1, 2].map(i => (
-          <span key={i} className='punch block h-6 w-6 rounded-full' />
-        ))}
-      </div>
-      <header
-        className='header-rule hidden sm:flex items-end justify-between pl-4 pr-6'
-        style={{ height: 'var(--header-height)' }}
-      >
-        {header}
-      </header>
-    </>
-  )
-}
-
 export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
-  const [mono, setMono] = useState(false)
-  const [today, setToday] = useState<string | null>(null)
+  const { mono } = useSitePreferences()
   const area = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setMono(window.matchMedia('(width < 640px)').matches)
-    })
-    const update = () => setToday(realtimeDate())
-    update()
-    const id = window.setInterval(update, 60_000)
-    return () => {
-      window.cancelAnimationFrame(frame)
-      window.clearInterval(id)
-    }
-  }, [])
-
   return (
-    <main
-      ref={area}
-      className={`portfolio flex min-h-screen flex-col gap-[var(--space-section)] bg-desk px-1 pt-2 pb-10 md:pt-12 sm:pb-16 ${
-        mono ? 'is-mono font-mono-ui' : 'font-hand'
-      }`}
-    >
-      <ScrollBlur />
+    <NotebookPage areaRef={area}>
       <LoadRevealSection index={0}>
       <article className='sheet relative w-full max-w-3xl overflow-visible text-ink'>
-        <SheetChrome
-          header={
-            <>
-              <span className='paper-date hidden md:relative type-body text-ink-dark'>
-                {today}
-              </span>
-              <button
-                type='button'
-                className='font-toggle'
-                role='switch'
-                aria-checked={mono}
-                aria-label='Use monospace font'
-                onClick={() => setMono(on => !on)}
-              >
-                <span className='font-toggle-face'>
-                  <ALargeSmall className='font-toggle-glyph' aria-hidden />
-                  <PencilLine className='font-toggle-glyph' aria-hidden />
-                  <span className='font-toggle-thumb' aria-hidden />
-                </span>
-              </button>
-            </>
-          }
-        />
+        <SheetChrome navigation />
 
         <div className='notebook-content pb-[var(--line)] px-6 sm:px-0 sm:pr-8'>
           <header className='notebook-section'>
@@ -274,7 +199,7 @@ export function Portfolio ({ beforeFooter }: { beforeFooter?: ReactNode }) {
         </div>
       </article>
       <SpiderCursor />
-    </main>
+    </NotebookPage>
   )
 }
 
