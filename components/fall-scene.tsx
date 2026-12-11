@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Moon, Sun } from "lucide-react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { clampTime } from "@/lib/temple-time";
+import { themeCursor } from "@/lib/cursor";
 import { TH_BG, TH_FG, TH_INK, TH_HL, TICK, lerp, pal, sm } from "@/lib/fall-palette";
 import Moonfig from "./ui/moon";
 import "./fall-scene.css";
@@ -231,12 +232,20 @@ export function FallScene() {
     const R = document.documentElement.style, root = scene.current!;
     let cur = 0, raf = 0;
     let pc = 0;
+    let cursorPalette = "";
     const loop = (ts: number) => {
       const goal = target.current / 100;
       cur += (goal - cur) * 0.14; if (Math.abs(goal - cur) < 0.0005) cur = goal;
       const t = cur, s = ts / 1000, n = sm(0.15, 0.75, t);
       // page theme
       const bg = pal(t, TH_BG), fg = pal(t, TH_FG);
+      // Only regenerate the native cursor when its theme colors change.
+      const outline = t < 0.36 ? "oklch(1 0 0)" : "oklch(0.18 0 0)";
+      const nextCursorPalette = `${fg}/${outline}`;
+      if (nextCursorPalette !== cursorPalette) {
+        R.setProperty("--site-cursor", themeCursor(fg, outline));
+        cursorPalette = nextCursorPalette;
+      }
       R.setProperty("--desk", bg);
       R.setProperty("--paper", t < 0.36 ? `color-mix(in srgb, ${bg} 60%, #fff)` : `color-mix(in srgb, ${bg} 93%, ${fg})`);
       R.setProperty("--ink-dark", fg);
@@ -274,7 +283,7 @@ export function FallScene() {
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf); el?.removeEventListener("wheel", onWheel);
-      for (const k of ["--desk", "--paper", "--ink-dark", "--ink", "--highlight", "--rule", "--paper-shadow"]) R.removeProperty(k);
+      for (const k of ["--desk", "--paper", "--ink-dark", "--ink", "--highlight", "--rule", "--paper-shadow", "--site-cursor"]) R.removeProperty(k);
     };
   }, []);
 

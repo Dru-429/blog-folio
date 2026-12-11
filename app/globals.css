@@ -9,6 +9,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Native cursor keeps precise movement and leaves text/resize cursors intact. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  html {
+    cursor: var(--site-cursor, url("/cursor.svg") 4 4), auto;
+  }
+
+  html :is(a[href], button:enabled, [role="button"], [role="switch"], summary, label[for], .cursor-pointer, .ss .face):not([aria-disabled="true"]) {
+    cursor: var(--site-cursor, url("/cursor.svg") 4 4), pointer;
+  }
+}
+
 /*
  * Design system definition.
  *
