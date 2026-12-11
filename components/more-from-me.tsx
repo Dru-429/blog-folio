@@ -11,7 +11,7 @@ export function MoreFromMe() {
         <span className="underline underline-offset-2">More from me</span>
       </h2>
 
-      <ul className="more-from-me-list heading-gap list-none p-0">
+      <ul className="more-from-me-list mt-5 list-none p-0">
         {projects.slice(4).map((p) => (
           <li key={p.name} className="more-from-me-item project-note">
             <ProjectRow project={p} />
