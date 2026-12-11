@@ -127,7 +127,9 @@ const CSS = `
 .ss .fib{background:color-mix(in oklch,var(--sense-paper) 85%,var(--sense-fiber))}
 .ss .pap{background:var(--sense-paper)}
 .ss .pap::before{content:"";position:absolute;inset:0;transition:transform 650ms ease;transform-origin:left;background-image:linear-gradient(180deg,transparent calc(100% - 1.5px),var(--sense-rule) calc(100% - 1.5px));background-size:100% var(--sense-line,36px);background-repeat:repeat-y;background-position-y:var(--sense-rule-offset,0px)}
+.ss .pap::after{content:"";position:absolute;inset:0 auto 0 var(--sense-margin-left,-10px);width:5px;border-left:1px solid var(--margin-rule);border-right:1px solid var(--margin-rule);transform-origin:top;transition:transform 650ms ease}
 .ss[data-mono="true"] .pap::before{transform:scaleX(0)}
+.ss[data-mono="true"] .pap::after{transform:scaleY(0)}
 .ss .fig{position:absolute;height:113%;aspect-ratio:856/826;left:50%;top:0;transform:translateX(-50%);z-index:3}
 .ss .head{position:absolute;inset:0;transform-origin:50% 62%;pointer-events:none}
 .ss .head>img{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
@@ -147,7 +149,7 @@ const CSS = `
   .ss .fig{height:108%}
 }
 
-@media (prefers-reduced-motion:reduce){.ss .spk .r{animation:none}.ss .pap::before{transition:none}}
+@media (prefers-reduced-motion:reduce){.ss .spk .r{animation:none}.ss .pap::before,.ss .pap::after{transition:none}}
 `
 
 type Shared = {
@@ -323,7 +325,7 @@ export function SpiderSense ({
     startPhase(step === 1 ? 'click' : step === 2 ? 'click2' : 'near')
   }
 
-  /* line height + ruled-line alignment with the notebook page */
+  /* Align the torn paper's ruled lines and margin with the notebook page. */
   useEffect(() => {
     const root = rootRef.current,
       tear = tearRef.current
@@ -331,6 +333,7 @@ export function SpiderSense ({
     const sync = () => {
       const sheet = root.closest('article')
       const rules = sheet?.querySelector('.paper-rules')
+      const margin = sheet?.querySelector('.paper-margin')
       const lh = sheet ? parseFloat(getComputedStyle(sheet).lineHeight) : NaN
       root.style.setProperty(
         '--sense-line',
@@ -339,11 +342,17 @@ export function SpiderSense ({
       if (!rules) return
       const offset =
         tear.getBoundingClientRect().top - rules.getBoundingClientRect().top
-      for (const s of [topRef.current, botRef.current])
-        s?.style.setProperty(
+      for (const s of [topRef.current, botRef.current]) {
+        if (!s) continue
+        s.style.setProperty(
           '--sense-rule-offset',
           `${-(offset + s.offsetTop)}px`
         )
+        if (margin) s.style.setProperty(
+          '--sense-margin-left',
+          `${margin.getBoundingClientRect().left - s.getBoundingClientRect().left}px`
+        )
+      }
     }
     const ro = new ResizeObserver(sync)
     ro.observe(tear)
